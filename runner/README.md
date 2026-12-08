@@ -16,7 +16,7 @@ Copy **only** the value of `BOT_TOKEN_ENCRYPTION_KEY` from `.env.local` into the
 
 ## Deploy with Docker
 
-Build from the repository root using `runner/Dockerfile` as the Dockerfile path, or set the build context to `runner/` and use `Dockerfile`.
+Set the Docker build context (or Railway Root Directory) to `runner/` and use `Dockerfile`. The image copies both `worker.mjs` and `blocks.mjs`.
 
 Run this container as a persistent service with automatic restart enabled. Railway, Render Background Worker, Fly.io Machines, or any Docker host with persistent processes can run it. Do not use a serverless function.
 
