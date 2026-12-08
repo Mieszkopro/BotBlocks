@@ -1,6 +1,7 @@
 import { createDecipheriv } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import { Client, GatewayIntentBits, Partials } from 'discord.js';
+import { repliesFor } from './blocks.mjs';
 
 const supabaseUrl = process.env.SUPABASE_URL;
 const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -41,21 +42,6 @@ async function setStatus(id, status, message) {
   if (error) console.error('[worker] status update failed:', error.message);
 }
 
-function repliesFor(blocks, message) {
-  const ordered = [...(Array.isArray(blocks) ? blocks : [])]
-    .filter((b) => b && (b.kind === 'trigger' || b.kind === 'reply') && typeof b.value === 'string')
-    .sort((a, b) => Number(a.id) - Number(b.id));
-  const triggers = ordered.filter((b) => b.kind === 'trigger');
-  const replies = ordered.filter((b) => b.kind === 'reply');
-  for (const trigger of triggers) {
-    if (message.content !== trigger.value) continue;
-    const triggerIndex = ordered.indexOf(trigger);
-    const followingReply = ordered.slice(triggerIndex + 1).find((b) => b.kind === 'reply');
-    const reply = followingReply ?? replies[0];
-    if (reply) return reply.value;
-  }
-  return null;
-}
 
 async function stopBot(id) {
   const entry = running.get(id);
