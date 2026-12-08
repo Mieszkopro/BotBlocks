@@ -15,6 +15,7 @@ const initial: Block[] = [
 export default function Home() {
   const [blocks, setBlocks] = useState<Block[]>(initial);
   const [selected, setSelected] = useState<number | null>(1);
+  const [draggedId, setDraggedId] = useState<number | null>(null);
   const [tab, setTab] = useState<'blocks'|'code'>('blocks');
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [projects, setProjects] = useState<Project[]>([]);
@@ -67,16 +68,21 @@ export default function Home() {
   }, [userEmail, projectId]);
 
   const code = useMemo(() => {
-    const trigger = blocks.find(b => b.kind === 'trigger')?.value || '!hello';
-    const reply = blocks.find(b => b.kind === 'reply')?.value || 'Cześć!';
-    const safeTrigger = trigger.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-    const safeReply = reply.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    const triggers = blocks.filter(b => b.kind === 'trigger');
+    const pairs = triggers.map(trigger => {
+      const index = blocks.indexOf(trigger);
+      const reply = blocks.slice(index + 1).find(b => b.kind === 'reply') ?? blocks.find(b => b.kind === 'reply');
+      return reply ? { trigger: trigger.value, reply: reply.value } : null;
+    }).filter((pair): pair is { trigger: string; reply: string } => Boolean(pair));
+    const branches = pairs.map((pair, index) =>
+      `${index === 0 ? 'if' : 'else if'} (message.content === ${JSON.stringify(pair.trigger)}) {
+    await message.reply(${JSON.stringify(pair.reply)});
+  }`
+    ).join(' ');
     return `// Szkic dla discord.js v14
 client.on('messageCreate', async (message) => {
   if (message.author.bot) return;
-  if (message.content === '${safeTrigger}') {
-    await message.reply('${safeReply}');
-  }
+  ${branches || '// Dodaj bloczek zdarzenia i wiadomości.'}
 });`;
   }, [blocks]);
 
@@ -86,6 +92,7 @@ client.on('messageCreate', async (message) => {
     setSelected(id);
   }
   function update(value: string) { setBlocks(blocks.map(b => b.id === selected ? { ...b, value } : b)); }
+  function reorderBlocks(fromId: number, toId: number) { const next = [...blocks]; const from = next.findIndex(b => b.id === fromId); const to = next.findIndex(b => b.id === toId); if (from < 0 || to < 0 || from === to) return; const [moved] = next.splice(from, 1); next.splice(to, 0, moved); setBlocks(next); }
   function remove() { setBlocks(blocks.filter(b => b.id !== selected)); setSelected(null); }
   function openProject(project: Project) {
     setProjectId(project.id); setProjectName(project.name); setBlocks(project.blocks); setSelected(project.blocks[0]?.id ?? null); setNotice('Wczytano projekt.');
@@ -163,7 +170,7 @@ client.on('messageCreate', async (message) => {
     <section className="workspace">
       <aside className="sidebar"><div className="side-title">BIBLIOTEKA BLOCZKÓW</div><button className="block-add trigger" onClick={() => add('trigger')}><span className="block-symbol">⚡</span><span><b>Zdarzenia</b><small>Kiedy użyto komendy</small></span><Plus size={16}/></button><button className="block-add reply" onClick={() => add('reply')}><span className="block-symbol">↗</span><span><b>Wiadomości</b><small>Wyślij odpowiedź</small></span><Plus size={16}/></button><div className="sidebar-note">Dodaj bloczek, a następnie wybierz go, aby edytować treść.</div></aside>
       <section className="editor"><div className="panel-head"><div><span className="panel-kicker">EDYTOR</span><h2>{projectName || 'Nowy projekt'}</h2></div><div className="tabs"><button className={tab==='blocks'?'active':''} onClick={()=>setTab('blocks')}><Blocks size={15}/> Bloczki</button><button className={tab==='code'?'active':''} onClick={()=>setTab('code')}><Code2 size={15}/> Kod</button></div></div>
-        {tab==='blocks' ? <div className="canvas"><div className="canvas-hint">KLIKNIJ BLOCZEK, ABY EDYTOWAĆ</div><div className="stack">{blocks.map((b,i)=><button key={b.id} onClick={()=>setSelected(b.id)} className={`logic-block ${b.kind} ${selected===b.id?'chosen':''}`}><span className="block-label">{b.kind==='trigger'?'KIEDY UŻYTO KOMENDY':'WYŚLIJ WIADOMOŚĆ'}</span><strong>{b.value}</strong>{i===0&&b.kind==='trigger'?<span className="connector"/>:null}</button>)}</div></div> : <pre className="code">{code}</pre>}
+        {tab==='blocks' ? <div className="canvas"><div className="canvas-hint">KLIKNIJ BLOCZEK, ABY EDYTOWAĆ</div><div className="stack">{blocks.map((b,i)=><button key={b.id} draggable onDragStart={e=>{setDraggedId(b.id);e.dataTransfer.effectAllowed='move';}} onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();if(draggedId!==null)reorderBlocks(draggedId,b.id);setDraggedId(null);}} onDragEnd={()=>setDraggedId(null)} onClick={()=>setSelected(b.id)} className={`logic-block ${b.kind} ${selected===b.id?'chosen':''} ${draggedId===b.id?'dragging':''}`}><span className="block-label">{b.kind==='trigger'?'KIEDY UŻYTO KOMENDY':'WYŚLIJ WIADOMOŚĆ'}</span><strong>{b.value}</strong>{i===0&&b.kind==='trigger'?<span className="connector"/>:null}</button>)}</div></div> : <pre className="code">{code}</pre>}
         <div className="panel-foot"><span>{blocks.length} bloczków w projekcie</span><button className="run" onClick={()=>setNotice('To jest podgląd kodu. Uruchomienie bota wymaga osobnego procesu wykonawczego i tokenu Discord.') }><Play size={15} fill="currentColor"/> Podgląd</button></div>
       </section>
       <aside className="properties"><div className="side-title">WŁAŚCIWOŚCI</div>{active ? <><label>Typ bloczka</label><div className="property-type">{active.kind==='trigger'?'⚡ Zdarzenie':'↗ Wiadomość'}</div><label>Treść</label><input value={active.value} onChange={e=>update(e.target.value)}/><button className="delete" onClick={remove}><Trash2 size={15}/> Usuń bloczek</button></>:<p className="empty">Wybierz bloczek na planszy, aby zmienić jego ustawienia.</p>}<div className="secure bot-control"><span>🔒</span><b>Bot Discord</b>{!userEmail ? <p>Zaloguj się, aby dodać token bota.</p> : !projectId ? <p>Najpierw zapisz projekt, aby przypisać do niego token Discord.</p> : <><p>{botCredential?.bot_username ? <>Połączony bot: <strong>{botCredential.bot_username}</strong></> : 'Dodaj token bota. Token jest szyfrowany na serwerze i nie jest wyświetlany ponownie.'}</p><input className="token-input" type="password" autoComplete="new-password" spellCheck={false} placeholder="Wklej token bota Discord" value={tokenDraft} onChange={e=>setTokenDraft(e.target.value)}/><button className="token-save" onClick={saveBotToken} disabled={botBusy || !tokenDraft.trim()}>{botBusy ? 'Przetwarzanie…' : 'Sprawdź i zapisz token'}</button>{botCredential && <><div className="runtime-line"><span className={`runtime-dot ${botCredential.runtime_status}`}/><span>Status: <strong>{({stopped:'Zatrzymany',starting:'Uruchamianie',online:'Online',error:'Błąd'})[botCredential.runtime_status]}</strong></span></div>{botCredential.runtime_message && <small className="runtime-message">{botCredential.runtime_message}</small>}<div className="bot-actions"><button onClick={toggleBot} disabled={botBusy || botCredential.runtime_status==='starting'}>{botCredential.enabled ? 'Zatrzymaj bota' : 'Uruchom bota'}</button><button className="token-remove" onClick={removeBotToken} disabled={botBusy}>Usuń token</button></div></>}{botNotice && <small className="runtime-message" role="status">{botNotice}</small>}<p className="runtime-help">Do pracy 24/7 potrzebny jest uruchomiony BotBlocks Runner. Instrukcja znajduje się w repozytorium: runner/README.md.</p></>}</div></aside>
