@@ -3,6 +3,6 @@ ENV NODE_ENV=production
 WORKDIR /app
 COPY package.json ./
 RUN npm install --omit=dev
-COPY worker.mjs ./
+COPY worker.mjs blocks.mjs ./
 USER node
 CMD ["npm", "start"]
