@@ -5,7 +5,7 @@ This is a persistent Node.js process. Do not deploy it as a Vercel Function: Dis
 ## Required environment
 
 - `SUPABASE_URL`: Supabase project URL.
-- `SUPABASE_SERVICE_ROLE_KEY`: server-only Supabase service-role key. Get it from Supabase Dashboard → Project Settings → API Keys. Never put it in the web app or GitHub.
+- `SUPABASE_SECRET_KEY`: server-only Supabase secret API key (`sb_secret_...`) from Project Settings → API Keys. The legacy `SUPABASE_SERVICE_ROLE_KEY` is also accepted. Never put either key in the web app or GitHub.
 - `BOT_TOKEN_ENCRYPTION_KEY`: the exact same 32-byte base64 key configured as a server-only Vercel environment variable for the web app.
 
 Generate a key once with:
