@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/client';
 
 type Block = { id: number; kind: 'trigger' | 'reply'; value: string };
 type Project = { id: string; name: string; blocks: Block[]; updated_at: string };
+type BotCredential = { project_id: string; bot_username: string | null; enabled: boolean; runtime_status: 'stopped'|'starting'|'online'|'error'; runtime_message: string | null; last_seen_at: string | null };
 const initial: Block[] = [
   { id: 1, kind: 'trigger', value: '!hello' },
   { id: 2, kind: 'reply', value: 'Cześć! 👋' },
@@ -21,6 +22,10 @@ export default function Home() {
   const [projectName, setProjectName] = useState('Moja pierwsza komenda');
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
+  const [botCredential, setBotCredential] = useState<BotCredential | null>(null);
+  const [tokenDraft, setTokenDraft] = useState('');
+  const [botBusy, setBotBusy] = useState(false);
+  const [botNotice, setBotNotice] = useState('');
   const supabase = useMemo(() => createClient(), []);
 
   useEffect(() => {
@@ -42,6 +47,19 @@ export default function Home() {
     }).catch(error => { if (alive) setNotice(error.message); });
     return () => { alive = false; };
   }, [userEmail]);
+
+  useEffect(() => {
+    if (!userEmail || !projectId) { setBotCredential(null); return; }
+    let alive = true;
+    fetch(`/api/bot-credentials?projectId=${encodeURIComponent(projectId)}`, { cache: 'no-store' })
+      .then(async response => {
+        const body = await response.json();
+        if (!response.ok) throw new Error(body.error || 'Nie udało się pobrać statusu bota.');
+        if (alive) setBotCredential(body.credential ?? null);
+      })
+      .catch(error => { if (alive) setBotNotice(error instanceof Error ? error.message : 'Błąd statusu bota.'); });
+    return () => { alive = false; };
+  }, [userEmail, projectId]);
 
   const code = useMemo(() => {
     const trigger = blocks.find(b => b.kind === 'trigger')?.value || '!hello';
@@ -84,6 +102,52 @@ client.on('messageCreate', async (message) => {
     } catch (error) { setNotice(error instanceof Error ? error.message : 'Błąd zapisu.'); }
     finally { setBusy(false); }
   }
+  async function saveBotToken() {
+    if (!projectId) { setBotNotice('Najpierw zapisz projekt.'); return; }
+    if (!tokenDraft.trim()) { setBotNotice('Wklej token bota Discord.'); return; }
+    setBotBusy(true); setBotNotice('');
+    try {
+      const response = await fetch('/api/bot-credentials', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ projectId, token: tokenDraft.trim() }),
+      });
+      const body = await response.json();
+      if (!response.ok) throw new Error(body.error || 'Nie udało się zapisać tokenu.');
+      setTokenDraft('');
+      setBotNotice(`Token sprawdzony i zapisany dla ${body.bot.username}.`);
+      const status = await fetch(`/api/bot-credentials?projectId=${encodeURIComponent(projectId)}`, { cache: 'no-store' });
+      const statusBody = await status.json();
+      setBotCredential(statusBody.credential ?? null);
+    } catch (error) { setBotNotice(error instanceof Error ? error.message : 'Błąd zapisu tokenu.'); }
+    finally { setBotBusy(false); }
+  }
+  async function toggleBot() {
+    if (!projectId || !botCredential) return;
+    setBotBusy(true); setBotNotice('');
+    try {
+      const action = botCredential.enabled ? 'stop' : 'start';
+      const response = await fetch('/api/bot-credentials', {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ projectId, action }),
+      });
+      const body = await response.json();
+      if (!response.ok) throw new Error(body.error || 'Nie udało się zmienić stanu bota.');
+      setBotCredential(current => current ? { ...current, ...body.credential } : current);
+      setBotNotice(action === 'start' ? 'Wysłano polecenie uruchomienia. Status zmieni się, gdy worker połączy się z Discord.' : 'Wysłano polecenie zatrzymania.');
+    } catch (error) { setBotNotice(error instanceof Error ? error.message : 'Błąd sterowania botem.'); }
+    finally { setBotBusy(false); }
+  }
+  async function removeBotToken() {
+    if (!projectId || !window.confirm('Usunąć zapisany token Discord? Bot zostanie odłączony.')) return;
+    setBotBusy(true); setBotNotice('');
+    try {
+      const response = await fetch(`/api/bot-credentials?projectId=${encodeURIComponent(projectId)}`, { method: 'DELETE' });
+      const body = await response.json();
+      if (!response.ok) throw new Error(body.error || 'Nie udało się usunąć tokenu.');
+      setBotCredential(null); setTokenDraft(''); setBotNotice('Token został usunięty.');
+    } catch (error) { setBotNotice(error instanceof Error ? error.message : 'Błąd usuwania tokenu.'); }
+    finally { setBotBusy(false); }
+  }
   async function signOut() { await supabase.auth.signOut(); setNotice('Wylogowano.'); }
 
   const active = blocks.find(b => b.id === selected);
@@ -97,7 +161,7 @@ client.on('messageCreate', async (message) => {
         {tab==='blocks' ? <div className="canvas"><div className="canvas-hint">KLIKNIJ BLOCZEK, ABY EDYTOWAĆ</div><div className="stack">{blocks.map((b,i)=><button key={b.id} onClick={()=>setSelected(b.id)} className={`logic-block ${b.kind} ${selected===b.id?'chosen':''}`}><span className="block-label">{b.kind==='trigger'?'KIEDY UŻYTO KOMENDY':'WYŚLIJ WIADOMOŚĆ'}</span><strong>{b.value}</strong>{i===0&&b.kind==='trigger'?<span className="connector"/>:null}</button>)}</div></div> : <pre className="code">{code}</pre>}
         <div className="panel-foot"><span>{blocks.length} bloczków w projekcie</span><button className="run" onClick={()=>setNotice('To jest podgląd kodu. Uruchomienie bota wymaga osobnego procesu wykonawczego i tokenu Discord.') }><Play size={15} fill="currentColor"/> Podgląd</button></div>
       </section>
-      <aside className="properties"><div className="side-title">WŁAŚCIWOŚCI</div>{active ? <><label>Typ bloczka</label><div className="property-type">{active.kind==='trigger'?'⚡ Zdarzenie':'↗ Wiadomość'}</div><label>Treść</label><input value={active.value} onChange={e=>update(e.target.value)}/><button className="delete" onClick={remove}><Trash2 size={15}/> Usuń bloczek</button></>:<p className="empty">Wybierz bloczek na planszy, aby zmienić jego ustawienia.</p>}<div className="secure"><span>🔒</span><b>Bezpieczne tokeny</b><p>Token bota nie jest jeszcze obsługiwany. Gdy dodamy tę funkcję, sekret pozostanie wyłącznie po stronie serwera.</p></div></aside>
+      <aside className="properties"><div className="side-title">WŁAŚCIWOŚCI</div>{active ? <><label>Typ bloczka</label><div className="property-type">{active.kind==='trigger'?'⚡ Zdarzenie':'↗ Wiadomość'}</div><label>Treść</label><input value={active.value} onChange={e=>update(e.target.value)}/><button className="delete" onClick={remove}><Trash2 size={15}/> Usuń bloczek</button></>:<p className="empty">Wybierz bloczek na planszy, aby zmienić jego ustawienia.</p>}<div className="secure bot-control"><span>🔒</span><b>Bot Discord</b>{!userEmail ? <p>Zaloguj się, aby dodać token bota.</p> : !projectId ? <p>Najpierw zapisz projekt, aby przypisać do niego token Discord.</p> : <><p>{botCredential?.bot_username ? <>Połączony bot: <strong>{botCredential.bot_username}</strong></> : 'Dodaj token bota. Token jest szyfrowany na serwerze i nie jest wyświetlany ponownie.'}</p><input className="token-input" type="password" autoComplete="new-password" spellCheck={false} placeholder="Wklej token bota Discord" value={tokenDraft} onChange={e=>setTokenDraft(e.target.value)}/><button className="token-save" onClick={saveBotToken} disabled={botBusy || !tokenDraft.trim()}>{botBusy ? 'Przetwarzanie…' : 'Sprawdź i zapisz token'}</button>{botCredential && <><div className="runtime-line"><span className={`runtime-dot ${botCredential.runtime_status}`}/><span>Status: <strong>{({stopped:'Zatrzymany',starting:'Uruchamianie',online:'Online',error:'Błąd'})[botCredential.runtime_status]}</strong></span></div>{botCredential.runtime_message && <small className="runtime-message">{botCredential.runtime_message}</small>}<div className="bot-actions"><button onClick={toggleBot} disabled={botBusy || botCredential.runtime_status==='starting'}>{botCredential.enabled ? 'Zatrzymaj bota' : 'Uruchom bota'}</button><button className="token-remove" onClick={removeBotToken} disabled={botBusy}>Usuń token</button></div></>}{botNotice && <small className="runtime-message" role="status">{botNotice}</small>}<p className="runtime-help">Do pracy 24/7 potrzebny jest uruchomiony BotBlocks Runner. Instrukcja znajduje się w repozytorium: runner/README.md.</p></>}</div></aside>
     </section>
     <footer>BOTBLOCKS <span>•</span> WERSJA ROZWOJOWA <span className="foot-right">Zapis projektów wymaga konta. Uruchamianie botów nie jest jeszcze dostępne.</span></footer>
   </main>;
