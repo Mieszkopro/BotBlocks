@@ -1,0 +1,66 @@
+import { NextResponse } from 'next/server';
+import { createClient } from '@/lib/supabase/server';
+
+type Block = { id: number; kind: 'trigger' | 'reply'; value: string };
+
+function validBlocks(value: unknown): value is Block[] {
+  return Array.isArray(value) && value.length <= 200 && value.every((block) =>
+    block && typeof block === 'object' &&
+    Number.isInteger(block.id) &&
+    (block.kind === 'trigger' || block.kind === 'reply') &&
+    typeof block.value === 'string' && block.value.length <= 2000
+  );
+}
+
+export async function GET() {
+  const supabase = await createClient();
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  if (authError || !user) return NextResponse.json({ error: 'Zaloguj się, aby zobaczyć projekty.' }, { status: 401 });
+
+  const { data, error } = await supabase.from('bot_projects')
+    .select('id,name,blocks,created_at,updated_at')
+    .order('updated_at', { ascending: false });
+  if (error) return NextResponse.json({ error: 'Nie udało się pobrać projektów.' }, { status: 500 });
+  return NextResponse.json({ projects: data });
+}
+
+export async function POST(request: Request) {
+  const supabase = await createClient();
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  if (authError || !user) return NextResponse.json({ error: 'Zaloguj się, aby zapisać projekt.' }, { status: 401 });
+
+  let body: unknown;
+  try { body = await request.json(); } catch { return NextResponse.json({ error: 'Nieprawidłowe dane.' }, { status: 400 }); }
+  if (!body || typeof body !== 'object') return NextResponse.json({ error: 'Nieprawidłowe dane.' }, { status: 400 });
+  const payload = body as { name?: unknown; blocks?: unknown; id?: unknown };
+  if (typeof payload.name !== 'string' || payload.name.trim().length < 1 || payload.name.trim().length > 80 || !validBlocks(payload.blocks)) {
+    return NextResponse.json({ error: 'Sprawdź nazwę projektu i bloczki.' }, { status: 400 });
+  }
+
+  if (typeof payload.id === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(payload.id)) {
+    const { data, error } = await supabase.from('bot_projects')
+      .update({ name: payload.name.trim(), blocks: payload.blocks, updated_at: new Date().toISOString() })
+      .eq('id', payload.id).select('id,name,blocks,updated_at').maybeSingle();
+    if (error) return NextResponse.json({ error: 'Nie udało się zaktualizować projektu.' }, { status: 500 });
+    if (!data) return NextResponse.json({ error: 'Nie znaleziono projektu.' }, { status: 404 });
+    return NextResponse.json({ project: data });
+  }
+
+  const { data, error } = await supabase.from('bot_projects')
+    .insert({ user_id: user.id, name: payload.name.trim(), blocks: payload.blocks })
+    .select('id,name,blocks,updated_at').single();
+  if (error) return NextResponse.json({ error: 'Nie udało się zapisać projektu.' }, { status: 500 });
+  return NextResponse.json({ project: data }, { status: 201 });
+}
+
+export async function DELETE(request: Request) {
+  const supabase = await createClient();
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  if (authError || !user) return NextResponse.json({ error: 'Zaloguj się.' }, { status: 401 });
+  const id = new URL(request.url).searchParams.get('id');
+  if (!id || !/^[0-9a-f-]{36}$/i.test(id)) return NextResponse.json({ error: 'Nieprawidłowe ID.' }, { status: 400 });
+  const { data, error } = await supabase.from('bot_projects').delete().eq('id', id).select('id').maybeSingle();
+  if (error) return NextResponse.json({ error: 'Nie udało się usunąć projektu.' }, { status: 500 });
+  if (!data) return NextResponse.json({ error: 'Nie znaleziono projektu.' }, { status: 404 });
+  return NextResponse.json({ success: true });
+}
