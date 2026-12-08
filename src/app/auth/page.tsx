@@ -19,7 +19,7 @@ export default function AuthPage() {
       const supabase = createClient();
       const result = mode === 'login'
         ? await supabase.auth.signInWithPassword({ email, password })
-        : await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin } });
+        : await supabase.auth.signUp({ email, password, options: { emailRedirectTo: `${window.location.origin}/auth/callback` } });
       if (result.error) throw result.error;
       if (mode === 'signup' && !result.data.session) {
         setMessage('Konto utworzone. Sprawdź pocztę i potwierdź adres e-mail, aby się zalogować.');
