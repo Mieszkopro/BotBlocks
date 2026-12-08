@@ -51,14 +51,19 @@ export default function Home() {
   useEffect(() => {
     if (!userEmail || !projectId) { setBotCredential(null); return; }
     let alive = true;
-    fetch(`/api/bot-credentials?projectId=${encodeURIComponent(projectId)}`, { cache: 'no-store' })
-      .then(async response => {
+    const refresh = async () => {
+      try {
+        const response = await fetch(`/api/bot-credentials?projectId=${encodeURIComponent(projectId)}`, { cache: 'no-store' });
         const body = await response.json();
         if (!response.ok) throw new Error(body.error || 'Nie udało się pobrać statusu bota.');
         if (alive) setBotCredential(body.credential ?? null);
-      })
-      .catch(error => { if (alive) setBotNotice(error instanceof Error ? error.message : 'Błąd statusu bota.'); });
-    return () => { alive = false; };
+      } catch (error) {
+        if (alive) setBotNotice(error instanceof Error ? error.message : 'Błąd statusu bota.');
+      }
+    };
+    void refresh();
+    const timer = window.setInterval(() => void refresh(), 10000);
+    return () => { alive = false; window.clearInterval(timer); };
   }, [userEmail, projectId]);
 
   const code = useMemo(() => {
