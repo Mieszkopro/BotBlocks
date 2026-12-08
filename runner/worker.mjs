@@ -67,7 +67,7 @@ async function stopBot(id) {
 
 async function startBot(credential, blocks) {
   const token = decryptToken(credential);
-  const fingerprint = [credential.token_ciphertext, credential.token_iv, credential.token_auth_tag].join('.');
+  const fingerprint = [credential.token_ciphertext, credential.token_iv, credential.token_auth_tag, JSON.stringify(blocks)].join('.');
   const current = running.get(credential.id);
   if (current?.fingerprint === fingerprint) return;
   if (current) await stopBot(credential.id);
