@@ -4,7 +4,7 @@ import { Client, GatewayIntentBits, Partials } from 'discord.js';
 import { repliesFor } from './blocks.mjs';
 
 const supabaseUrl = process.env.SUPABASE_URL;
-const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const serviceKey = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
 const encodedKey = process.env.BOT_TOKEN_ENCRYPTION_KEY;
 if (!supabaseUrl || !serviceKey || !encodedKey) {
   throw new Error('Set SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY and BOT_TOKEN_ENCRYPTION_KEY.');
