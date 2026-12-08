@@ -8,11 +8,11 @@ This is a persistent Node.js process. Do not deploy it as a Vercel Function: Dis
 - `SUPABASE_SECRET_KEY`: server-only Supabase secret API key (`sb_secret_...`) from Project Settings → API Keys. The legacy `SUPABASE_SERVICE_ROLE_KEY` is also accepted. Never put either key in the web app or GitHub.
 - `BOT_TOKEN_ENCRYPTION_KEY`: the exact same 32-byte base64 key configured as a server-only Vercel environment variable for the web app.
 
-Generate a key once with:
+The BotBlocks Vercel project already has a server-only `BOT_TOKEN_ENCRYPTION_KEY`. From the linked repository, pull the production environment locally:
 ```bash
-openssl rand -base64 32
+vercel env pull .env.local --yes
 ```
-Set the same generated value as `BOT_TOKEN_ENCRYPTION_KEY` in Vercel (Production and Preview) and in the runner host. If you rotate it, re-encrypt every stored bot token first.
+Copy **only** the value of `BOT_TOKEN_ENCRYPTION_KEY` from `.env.local` into the runner host's secret environment. Do not create a different key for the runner. For a brand-new environment, generate one with `openssl rand -base64 32` and set the exact same value in Vercel and the runner. If you rotate it, re-encrypt every stored bot token first.
 
 ## Deploy with Docker
 
