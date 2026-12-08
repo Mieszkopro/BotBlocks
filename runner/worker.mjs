@@ -53,16 +53,16 @@ async function stopBot(id) {
 
 async function startBot(credential, blocks) {
   const token = decryptToken(credential);
-  const fingerprint = [credential.token_ciphertext, credential.token_iv, credential.token_auth_tag, JSON.stringify(blocks)].join('.');
+  const fingerprint = [credential.token_ciphertext, credential.token_iv, credential.token_auth_tag].join('.');
   const current = running.get(credential.id);
-  if (current?.fingerprint === fingerprint) return;
+  if (current?.fingerprint === fingerprint) { current.blocks = blocks; return; }
   if (current) await stopBot(credential.id);
 
   const client = new Client({
     intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent],
     partials: [Partials.Channel],
   });
-  const entry = { client, fingerprint };
+  const entry = { client, fingerprint, blocks };
   running.set(credential.id, entry);
 
   client.once('ready', () => {
@@ -73,7 +73,7 @@ async function startBot(credential, blocks) {
 
   client.on('messageCreate', async (message) => {
     if (message.author.bot || !message.guild) return;
-    const reply = repliesFor(blocks, message);
+    const reply = repliesFor(entry.blocks, message);
     if (!reply) return;
     try {
       await message.reply({ content: reply.slice(0, 2000), allowedMentions: { repliedUser: false } });
