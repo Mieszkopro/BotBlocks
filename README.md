@@ -7,12 +7,13 @@ Aplikacja do tworzenia botów Discord z bloczków (Next.js 15 + React 19 + Supab
 - Sesja Supabase odświeżana w middleware.
 - Zapisywanie, odczyt i aktualizacja projektów w bazie Supabase.
 - Izolacja danych użytkowników przez PostgreSQL Row Level Security (RLS).
-- Edytor bloczkowy i podgląd wygenerowanego szkicu discord.js.
+- Edytor bloczkowy z przeciąganiem bloczków, wieloma parami komenda/odpowiedź i podglądem kodu discord.js.
 
 ## Konfiguracja
 W Vercel ustaw:
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+- `BOT_TOKEN_ENCRYPTION_KEY` (server-only, ten sam klucz w runnerze; 32 bajty base64)
 
 Obie zmienne są publicznymi danymi klienta Supabase; bezpieczeństwo dostępu do danych zapewnia RLS. Nie dodawaj kluczy `service_role` ani `sb_secret_*` do zmiennych `NEXT_PUBLIC_*`.
 
