@@ -7,7 +7,7 @@ const supabaseUrl = process.env.SUPABASE_URL;
 const serviceKey = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
 const encodedKey = process.env.BOT_TOKEN_ENCRYPTION_KEY;
 if (!supabaseUrl || !serviceKey || !encodedKey) {
-  throw new Error('Set SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY and BOT_TOKEN_ENCRYPTION_KEY.');
+  throw new Error('Set SUPABASE_URL, SUPABASE_SECRET_KEY (or SUPABASE_SERVICE_ROLE_KEY) and BOT_TOKEN_ENCRYPTION_KEY.');
 }
 const encryptionKey = Buffer.from(encodedKey, 'base64');
 if (encryptionKey.length !== 32) throw new Error('BOT_TOKEN_ENCRYPTION_KEY must decode to exactly 32 bytes.');
@@ -106,13 +106,18 @@ async function reconcile() {
       if (!enabled.has(id)) await stopBot(id);
     }
     for (const credential of credentials ?? []) {
-      const { data: project, error: projectError } = await supabase.from('bot_projects')
-        .select('blocks').eq('id', credential.project_id).maybeSingle();
-      if (projectError || !project) {
-        await setStatus(credential.id, 'error', 'Nie znaleziono projektu bota.');
-        continue;
+      try {
+        const { data: project, error: projectError } = await supabase.from('bot_projects')
+          .select('blocks').eq('id', credential.project_id).maybeSingle();
+        if (projectError || !project) {
+          await setStatus(credential.id, 'error', 'Nie znaleziono projektu bota.');
+          continue;
+        }
+        await startBot(credential, project.blocks);
+      } catch {
+        await setStatus(credential.id, 'error', 'Nie udało się odszyfrować tokenu. Sprawdź BOT_TOKEN_ENCRYPTION_KEY w runnerze.');
+        console.error('[worker] failed to prepare bot:', credential.project_id);
       }
-      await startBot(credential, project.blocks);
     }
   } catch (error) {
     console.error('[worker] reconcile failed:', error instanceof Error ? error.message : 'unknown error');
