@@ -1,7 +1,6 @@
 export function repliesFor(blocks, message) {
   const ordered = [...(Array.isArray(blocks) ? blocks : [])]
-    .filter((block) => block && (block.kind === 'trigger' || block.kind === 'reply') && typeof block.value === 'string')
-    ;
+    .filter((block) => block && (block.kind === 'trigger' || block.kind === 'reply') && typeof block.value === 'string');
   const triggers = ordered.filter((block) => block.kind === 'trigger');
   const replies = ordered.filter((block) => block.kind === 'reply');
 
