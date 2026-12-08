@@ -48,3 +48,14 @@ test('ignores malformed and unsupported blocks', () => {
   assert.equal(repliesFor(blocks, { content: '!ok' }), 'OK');
   assert.equal(repliesFor(null, { content: '!ok' }), null);
 });
+
+test('respects the order of blocks after drag reordering', () => {
+  const blocks = [
+    { id: 8, kind: 'trigger', value: '!first' },
+    { id: 3, kind: 'reply', value: 'First reply' },
+    { id: 1, kind: 'trigger', value: '!second' },
+    { id: 2, kind: 'reply', value: 'Second reply' },
+  ];
+  assert.equal(repliesFor(blocks, { content: '!first' }), 'First reply');
+  assert.equal(repliesFor(blocks, { content: '!second' }), 'Second reply');
+});
