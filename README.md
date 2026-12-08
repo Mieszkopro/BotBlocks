@@ -25,8 +25,10 @@ Obie zmienne są publicznymi danymi klienta Supabase; bezpieczeństwo dostępu d
 - Każdy projekt należy do `auth.users.id`.
 - Polityki RLS ograniczają SELECT/INSERT/UPDATE/DELETE do właściciela.
 - API weryfikuje użytkownika po stronie serwera.
-- Token Discord nie jest jeszcze obsługiwany ani przechowywany.
-- Uruchamianie botów 24/7 wymaga osobnego, trwałego worker runtime i nie jest częścią obecnego wdrożenia.
+- Token Discord jest weryfikowany przez API Discord i szyfrowany AES-256-GCM po stronie serwera.
+- Zaszyfrowane poświadczenia mają osobną tabelę z RLS; klucz szyfrujący nie trafia do przeglądarki.
+- Panel pozwala zapisać token, uruchomić/zatrzymać bota i odczytywać status runtime.
+- Trwały worker Discord.js znajduje się w `runner/` i wymaga hostingu Docker z długim procesem.
 
 ## Status
-Logowanie i zapis projektów są zaimplementowane. Uruchamianie botów i bezpieczna obsługa tokenów Discord to osobny etap.
+Logowanie, zapis projektów, szyfrowanie tokenów i panel sterowania botem są zaimplementowane. Runner Discord.js jest przygotowany w `runner/`; musi zostać wdrożony jako trwały proces i otrzymać sekrety Supabase oraz ten sam klucz szyfrujący co aplikacja webowa.
