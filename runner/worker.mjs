@@ -33,7 +33,7 @@ function decryptToken(row) {
 }
 
 async function setStatus(id, status, message) {
-  const { error } = await supabase.from('bot_credentials').update({
+  const { data, error } = await supabase.from('bot_credentials').update({
     runtime_status: status,
     runtime_message: message,
     last_seen_at: new Date().toISOString(),
