@@ -29,3 +29,16 @@ test('normalizes malformed blocks safely', () => {
     { kind: 'reply', value: 'ok' },
   ]);
 });
+
+
+test('matches commands with arguments without matching longer command names', () => {
+  const blocks = [
+    { id: 1, kind: 'trigger', value: '!ban' },
+    { id: 2, kind: 'ban_member', value: 'reason' },
+    { id: 3, kind: 'trigger', value: '!banana' },
+    { id: 4, kind: 'reply', value: 'other' },
+  ];
+  assert.deepEqual(commandBlocks(blocks, '!ban @member').map((b) => b.kind), ['ban_member']);
+  assert.deepEqual(commandBlocks(blocks, '!banana').map((b) => b.kind), ['reply']);
+  assert.deepEqual(commandBlocks(blocks, '!bananas').map((b) => b.kind), []);
+});
