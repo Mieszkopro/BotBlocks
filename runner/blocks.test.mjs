@@ -61,3 +61,15 @@ test('stops safely when a stored graph contains a cycle', () => {
   ];
   assert.deepEqual(commandBlocks(blocks, '!loop').map((b) => b.id), [2, 3]);
 });
+
+
+test('routes condition blocks into true and false branches', () => {
+  const blocks = [
+    { id: 1, kind: 'trigger', value: '!route', nextId: 2 },
+    { id: 2, kind: 'condition', value: 'contains:yes', nextTrueId: 3, nextFalseId: 4 },
+    { id: 3, kind: 'reply', value: 'YES', nextId: null },
+    { id: 4, kind: 'reply', value: 'NO', nextId: null },
+  ];
+  assert.deepEqual(commandBlocks(blocks, '!route yes', { content: '!route yes' }).map((b) => b.id), [2, 3]);
+  assert.deepEqual(commandBlocks(blocks, '!route no', { content: '!route no' }).map((b) => b.id), [2, 4]);
+});
