@@ -31,7 +31,7 @@ Run this container as a persistent service with automatic restart enabled. Railw
 
 - Polls Supabase every 15 seconds for enabled bot credentials.
 - Decrypts tokens in memory with AES-256-GCM and opens Discord Gateway clients.
-- Supports exact command triggers, text replies, conditional checks, channel routing, delays, emoji reactions, role assignment/removal, deleting the command message, direct messages, and random replies.
+- Supports exact command triggers and commands with arguments (for example `!ban @member`), text replies, conditional checks, channel routing, delays, emoji reactions, role assignment/removal, deleting the command message, direct messages, random replies, and permission-checked moderation actions on mentioned members.
 - Reply variables: `{user}`, `{username}`, `{server}`, and `{channel}`.
 - Conditions: `contains:text`, `starts:text`, `equals:text`, `has-role:Role name`, and `is-admin`. A failed condition skips the remaining actions for that command.
 - Channel and role blocks accept a name or Discord ID. Delays are limited to 60 seconds.
