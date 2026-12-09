@@ -138,20 +138,17 @@ async function syncProfile(entry, project) {
   }
 
   try {
+    const activities = [];
     if (profile.activity) {
-      user.setPresence({
-        activities: [{
-          name: profile.activity,
-          type: profile.activityType,
-          ...(profile.statusText ? { state: profile.statusText } : {}),
-        }],
-        status: 'online',
-      });
+      activities.push({ name: profile.activity, type: profile.activityType });
       outcomes.push('Aktywność ustawiona');
-    } else {
-      user.setPresence({ activities: [], status: 'online' });
-      outcomes.push('Aktywność wyczyszczona');
     }
+    if (profile.statusText) {
+      activities.push({ name: 'Custom Status', type: ActivityType.Custom, state: profile.statusText });
+      outcomes.push('Dodatkowy status ustawiony');
+    }
+    user.setPresence({ activities, status: 'online' });
+    if (!profile.activity && !profile.statusText) outcomes.push('Aktywność i status wyczyszczone');
   } catch (error) {
     failed = true;
     outcomes.push('Nie udało się ustawić aktywności');
