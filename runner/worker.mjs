@@ -1,7 +1,7 @@
 import { createDecipheriv } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import { Client, GatewayIntentBits, Partials } from 'discord.js';
-import { repliesFor } from './blocks.mjs';
+import { executeCommand } from './blocks.mjs';
 
 const supabaseUrl = process.env.SUPABASE_URL;
 const serviceKey = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -73,12 +73,10 @@ async function startBot(credential, blocks) {
 
   client.on('messageCreate', async (message) => {
     if (message.author.bot || !message.guild) return;
-    const reply = repliesFor(entry.blocks, message);
-    if (!reply) return;
     try {
-      await message.reply({ content: reply.slice(0, 2000), allowedMentions: { repliedUser: false } });
+      await executeCommand(entry.blocks, message);
     } catch (error) {
-      console.error('[worker] reply failed:', error instanceof Error ? error.message : 'unknown error');
+      console.error('[worker] command execution failed:', error instanceof Error ? error.message : 'unknown error');
     }
   });
 
