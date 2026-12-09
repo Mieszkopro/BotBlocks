@@ -38,8 +38,9 @@ async function setStatus(id, status, message) {
     runtime_message: message,
     last_seen_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
-  }).eq('id', id);
-  if (error) console.error('[worker] status update failed:', error.message);
+  }).eq('id', id).select('id').maybeSingle();
+  if (error) { console.error('[worker] status update failed:', error.message); return; }
+  if (!data) console.error('[worker] status update matched no credential:', id);
 }
 
 
@@ -55,7 +56,16 @@ async function startBot(credential, blocks) {
   const token = decryptToken(credential);
   const fingerprint = [credential.token_ciphertext, credential.token_iv, credential.token_auth_tag].join('.');
   const current = running.get(credential.id);
-  if (current?.fingerprint === fingerprint) {\n    current.blocks = blocks;\n    // Heartbeat: also repairs a stale `starting` status if the ready event was missed.\n    if (current.client.isReady()) {\n      await setStatus(credential.id, 'online', `Połączono jako ${current.client.user?.tag ?? credential.bot_username}.`);\n    } else {\n      await setStatus(credential.id, 'starting', 'Łączenie z Discord…');\n    }\n    return;\n  }
+  if (current?.fingerprint === fingerprint) {
+    current.blocks = blocks;
+    // Heartbeat: also repairs a stale `starting` status if the ready event was missed.
+    if (current.client.isReady()) {
+      await setStatus(credential.id, 'online', `Połączono jako ${current.client.user?.tag ?? credential.bot_username}.`);
+    } else {
+      await setStatus(credential.id, 'starting', 'Łączenie z Discord…');
+    }
+    return;
+  }
   if (current) await stopBot(credential.id);
 
   const client = new Client({
@@ -80,7 +90,16 @@ async function startBot(credential, blocks) {
     }
   });
 
-  client.on('shardDisconnect', () => {\n    if (running.get(credential.id) === entry) void setStatus(credential.id, 'starting', 'Utracono połączenie z Discord. Ponawiam łączenie…');\n  });\n  client.on('shardReconnecting', () => {\n    if (running.get(credential.id) === entry) void setStatus(credential.id, 'starting', 'Ponowne łączenie z Discord…');\n  });\n  client.on('shardResume', () => {\n    if (running.get(credential.id) === entry && client.isReady()) void setStatus(credential.id, 'online', `Połączono jako ${client.user?.tag ?? credential.bot_username}.`);\n  });\n  client.on('error', (error) => console.error('[worker] Discord client error:', error.message));
+  client.on('shardDisconnect', () => {
+    if (running.get(credential.id) === entry) void setStatus(credential.id, 'starting', 'Utracono połączenie z Discord. Ponawiam łączenie…');
+  });
+  client.on('shardReconnecting', () => {
+    if (running.get(credential.id) === entry) void setStatus(credential.id, 'starting', 'Ponowne łączenie z Discord…');
+  });
+  client.on('shardResume', () => {
+    if (running.get(credential.id) === entry && client.isReady()) void setStatus(credential.id, 'online', `Połączono jako ${client.user?.tag ?? credential.bot_username}.`);
+  });
+  client.on('error', (error) => console.error('[worker] Discord client error:', error.message));
   try {
     await client.login(token);
   } catch (error) {
