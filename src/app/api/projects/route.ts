@@ -31,7 +31,19 @@ export async function GET() {
     .select('id,name,blocks,bot_display_name,bot_description,bot_activity,bot_avatar_url,bot_status_text,bot_activity_type,created_at,updated_at')
     .order('updated_at', { ascending: false });
   if (error) return NextResponse.json({ error: 'Nie udało się pobrać projektów.' }, { status: 500 });
-  return NextResponse.json({ projects: data });
+
+  const projectIds = (data ?? []).map((project) => project.id);
+  const { data: credentials } = projectIds.length
+    ? await supabase.from('bot_credentials')
+        .select('project_id,bot_username,enabled,runtime_status,runtime_message')
+        .in('project_id', projectIds)
+    : { data: [] as { project_id: string; bot_username: string | null; enabled: boolean; runtime_status: string; runtime_message: string | null }[] };
+
+  const projectsWithBot = (data ?? []).map((project) => ({
+    ...project,
+    bot_credential: credentials?.find((credential) => credential.project_id === project.id) ?? null,
+  }));
+  return NextResponse.json({ projects: projectsWithBot });
 }
 
 export async function POST(request: Request) {
