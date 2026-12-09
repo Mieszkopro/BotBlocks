@@ -18,7 +18,7 @@ function validBlocks(value: unknown): value is Block[] {
     block && typeof block === 'object' &&
     Number.isInteger(block.id) &&
     (['trigger', 'reply', 'condition', 'channel', 'delay', 'reaction', 'add_role', 'remove_role', 'delete_message', 'dm', 'random_reply', 'timeout_member', 'kick_member', 'ban_member', 'clear_messages', 'pin_message', 'unpin_message', 'set_nickname'] as string[]).includes(block.kind) &&
-    typeof block.value === 'string' && block.value.length <= 2000 && (block.x === undefined || (typeof block.x === 'number' && Number.isFinite(block.x) && block.x >= 0 && block.x <= 1500)) && (block.y === undefined || (typeof block.y === 'number' && Number.isFinite(block.y) && block.y >= 0 && block.y <= 1100)) && (block.nextId === undefined || block.nextId === null || (Number.isInteger(block.nextId) && value.some((candidate) => candidate && typeof candidate === 'object' && (candidate as {id?: unknown}).id === block.nextId)))
+    typeof block.value === 'string' && block.value.length <= 2000 && (block.x === undefined || (typeof block.x === 'number' && Number.isFinite(block.x) && block.x >= 0 && block.x <= 1400)) && (block.y === undefined || (typeof block.y === 'number' && Number.isFinite(block.y) && block.y >= 0 && block.y <= 1100)) && (block.nextId === undefined || block.nextId === null || (Number.isInteger(block.nextId) && value.some((candidate) => candidate && typeof candidate === 'object' && (candidate as {id?: unknown}).id === block.nextId)))
   );
 }
 
