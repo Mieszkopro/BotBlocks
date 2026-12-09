@@ -44,7 +44,7 @@ export default function Home() {
     fetch('/api/projects').then(async response => {
       const body = await response.json();
       if (!response.ok) throw new Error(body.error || 'Nie udało się pobrać projektów.');
-      if (alive) setProjects(body.projects ?? []);
+      if (alive) { const loaded = body.projects ?? []; setProjects(loaded); const wantedId = new URLSearchParams(window.location.search).get('project'); const wanted = loaded.find((item: Project) => item.id === wantedId); if (wanted) openProject(wanted); }
     }).catch(error => { if (alive) setNotice(error.message); });
     return () => { alive = false; };
   }, [userEmail]);
@@ -164,7 +164,7 @@ client.on('messageCreate', async (message) => {
 
   const active = blocks.find(b => b.id === selected);
   return <main className="shell">
-    <header className="topbar"><div className="brand"><div className="brandmark"><Blocks size={22}/></div><span>Bot<span className="accent">Blocks</span></span></div><div className="topmeta"><span className="status-dot"/>{userEmail ? <><span>{userEmail}</span><button className="account-action" onClick={signOut}><LogOut size={14}/> Wyloguj</button></> : <Link className="account-action" href="/auth">Zaloguj / Załóż konto</Link>}<button className="save" onClick={saveProject} disabled={busy}><Save size={16}/> {busy ? 'Zapisuję…' : 'Zapisz'}</button></div></header>
+    <header className="topbar"><div className="brand"><div className="brandmark"><Blocks size={22}/></div><span>Bot<span className="accent">Blocks</span></span></div><div className="topmeta"><span className="status-dot"/>{userEmail ? <><Link className="account-action" href="/bots"><Bot size={14}/> Boty</Link><span>{userEmail}</span><button className="account-action" onClick={signOut}><LogOut size={14}/> Wyloguj</button></> : <Link className="account-action" href="/auth">Zaloguj / Załóż konto</Link>}<button className="save" onClick={saveProject} disabled={busy}><Save size={16}/> {busy ? 'Zapisuję…' : 'Zapisz'}</button></div></header>
     <section className="hero"><div><div className="eyebrow"><Zap size={14}/> DISCORD BOT BUILDER</div><h1>Twój bot. Twoje zasady.<br/><span>Bez pisania kodu.</span></h1><p>Układaj bloczki, łącz logikę i twórz własnego bota Discord.</p></div><div className="hero-icon"><Bot size={58}/><span>EDYTOR BLOCZKOWY</span></div></section>
     <section className="project-bar"><label htmlFor="project-name">NAZWA PROJEKTU</label><input id="project-name" value={projectName} maxLength={80} onChange={e=>setProjectName(e.target.value)}/>{userEmail && <><label htmlFor="saved-projects"><FolderOpen size={13}/> ZAPISANE</label><select id="saved-projects" value={projectId ?? ''} onChange={e=>{const p=projects.find(item=>item.id===e.target.value);if(p)openProject(p);else{setProjectId(null);setProjectName('Nowy projekt');setBlocks(initial);setSelected(1);}}}><option value="">Nowy projekt</option>{projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></>}{notice && <span className="notice" role="status">{notice}</span>}</section>
     <section className="workspace">
