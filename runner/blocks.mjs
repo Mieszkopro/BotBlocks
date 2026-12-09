@@ -32,7 +32,10 @@ function interpolate(value, message) {
     .replaceAll('{user}', message.author.toString())
     .replaceAll('{username}', message.author.username)
     .replaceAll('{server}', message.guild?.name ?? '')
-    .replaceAll('{channel}', message.channel?.name ?? '');
+    .replaceAll('{channel}', message.channel?.name ?? '')
+    .replaceAll('{user_id}', message.author.id)
+    .replaceAll('{server_id}', message.guild?.id ?? '')
+    .replaceAll('{member_count}', String(message.guild?.memberCount ?? ''));
 }
 
 async function resolveChannel(guild, value) {
@@ -84,6 +87,28 @@ export async function executeCommand(blocks, message) {
       await message.delete().catch(() => null);
     } else if (block.kind === 'dm') {
       if (value) await message.author.send({ content: interpolate(value, message).slice(0, 2000), allowedMentions: { parse: [] } }).catch(() => null);
+    } else if (['timeout_member', 'kick_member', 'ban_member'].includes(block.kind)) {
+      // Moderation actions are always administrator-only, even if the builder forgot to add a condition block.
+      if (!message.member?.permissions?.has('Administrator') || !message.member?.moderatable && block.kind === 'timeout_member') continue;
+      if (block.kind === 'timeout_member' && message.member?.moderatable) {
+        const minutes = Math.max(1, Math.min(40320, Number(value) || 10));
+        await message.member.timeout(minutes * 60 * 1000, 'BotBlocks moderation command').catch(() => null);
+      } else if (block.kind === 'kick_member' && message.member?.kickable) {
+        await message.member.kick(value.slice(0, 512) || 'BotBlocks command').catch(() => null);
+      } else if (block.kind === 'ban_member' && message.member?.bannable) {
+        await message.member.ban({ reason: value.slice(0, 512) || 'BotBlocks command' }).catch(() => null);
+      }
+    } else if (block.kind === 'clear_messages') {
+      if (message.member?.permissions?.has('Administrator') && message.guild?.members?.me?.permissions?.has('ManageMessages')) {
+        const amount = Math.max(1, Math.min(100, Number(value) || 10));
+        await target.bulkDelete(amount, true).catch(() => null);
+      }
+    } else if (block.kind === 'pin_message') {
+      if (message.member?.permissions?.has('Administrator') && message.guild?.members?.me?.permissions?.has('ManageMessages')) await message.pin().catch(() => null);
+    } else if (block.kind === 'unpin_message') {
+      if (message.member?.permissions?.has('Administrator') && message.guild?.members?.me?.permissions?.has('ManageMessages')) await message.unpin().catch(() => null);
+    } else if (block.kind === 'set_nickname') {
+      if (message.member?.permissions?.has('Administrator') && message.member?.manageable) await message.member.setNickname(value.slice(0, 32) || null).catch(() => null);
     }
   }
   return true;
