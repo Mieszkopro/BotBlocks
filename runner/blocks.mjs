@@ -35,9 +35,12 @@ export function commandBlocks(blocks, content, message = null) {
         const next = byId.get(nextId);
         if (!next) break;
         actions.push(next);
-        if (next.kind === 'condition' && (next.nextTrueId != null || next.nextFalseId != null)) {
-          walk(message && matchesCondition(next.value, message) ? next.nextTrueId : next.nextFalseId);
-          return;
+        if (next.kind === 'condition') {
+          if (next.nextTrueId != null || next.nextFalseId != null) {
+            walk(message && matchesCondition(next.value, message) ? next.nextTrueId : next.nextFalseId);
+            return;
+          }
+          if (message && !matchesCondition(next.value, message)) return;
         }
         nextId = next.nextId ?? null;
       }
