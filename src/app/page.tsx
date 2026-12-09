@@ -163,7 +163,7 @@ export default function Home() {
     setBlocks(blocks.map((b) => b.id === id ? { ...b, nextId: null } : b));
   }
   function moveNode(id: number, x: number, y: number) {
-    setBlocks((current) => current.map((b) => b.id === id ? { ...b, x: Math.max(0, Math.min(1380, x)), y: Math.max(0, Math.min(940, y)) } : b));
+    setBlocks((current) => current.map((b) => b.id === id ? { ...b, x: Math.max(0, Math.min(1340, x)), y: Math.max(0, Math.min(940, y)) } : b));
   }
   function openProject(project: Project) {
     setProjectId(project.id); setProjectName(project.name); setBlocks(project.blocks.map((block, index) => {
