@@ -15,3 +15,5 @@
 
 
 .block-help{display:block;margin-top:8px;color:#8fa4ba;font-size:9px;line-height:1.55}.block-add.condition .block-symbol,.block-add.channel .block-symbol,.block-add.delay .block-symbol,.block-add.reaction .block-symbol,.block-add.add_role .block-symbol,.block-add.remove_role .block-symbol,.block-add.delete_message .block-symbol,.block-add.dm .block-symbol,.block-add.random_reply .block-symbol{color:#c3b4ff}.block-add{margin-bottom:7px}.sidebar{max-height:680px;overflow:auto}
+
+.block-textarea{width:100%;margin-top:0;background:#0b1425;border:1px solid #34435d;border-radius:7px;padding:10px;color:white;font:12px Manrope;resize:vertical;min-height:100px}.block-textarea:focus{outline:1px solid var(--cyan);border-color:var(--cyan)}
