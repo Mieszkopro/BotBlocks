@@ -24,3 +24,15 @@
 .bot-card-icon{overflow:hidden;flex:0 0 48px}.bot-card-icon img{width:100%;height:100%;object-fit:cover}.bot-card-copy small+small{max-width:230px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 
 .settings-grid select{width:100%;min-width:0;background:#0b1425;border:1px solid #34435d;border-radius:8px;padding:11px;color:white;font:12px Manrope;outline:none}.settings-grid select:focus{border-color:var(--cyan)}
+
+/* Beginner guide and expanded block library */
+.beginner-guide{position:relative;margin:0 0 22px;padding:17px 18px;border:1px solid #315d64;border-radius:12px;background:linear-gradient(135deg,#142c38,#17243a);color:#eaf5ff}
+.beginner-guide>b{display:block;font-size:13px;color:#b9f4e8;padding-right:105px}
+.beginner-guide p{margin:7px 0 10px;color:#9eb4c9;font-size:11px}
+.beginner-guide small{display:block;margin-top:10px;color:#91a9be;font-size:10px;line-height:1.55}
+.guide-steps{display:flex;flex-wrap:wrap;gap:7px}
+.guide-steps span{padding:7px 9px;border:1px solid #3b536b;border-radius:7px;background:#0d1a2b;color:#dcecff;font-size:10px}
+.guide-steps code,.beginner-guide code{color:#8fe8dc;font-family:'DM Mono',monospace}
+.guide-close{position:absolute;right:12px;top:11px;border:0;background:transparent;color:#9eb4c9;font-size:9px;cursor:pointer}
+.block-add.timeout_member .block-symbol,.block-add.kick_member .block-symbol,.block-add.ban_member .block-symbol,.block-add.clear_messages .block-symbol,.block-add.pin_message .block-symbol,.block-add.unpin_message .block-symbol,.block-add.set_nickname .block-symbol{color:#ffc18a}
+@media(max-width:600px){.beginner-guide>b{padding-right:0}.guide-close{position:static;float:right}}
