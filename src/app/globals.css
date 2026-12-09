@@ -36,3 +36,7 @@
 .guide-close{position:absolute;right:12px;top:11px;border:0;background:transparent;color:#9eb4c9;font-size:9px;cursor:pointer}
 .block-add.timeout_member .block-symbol,.block-add.kick_member .block-symbol,.block-add.ban_member .block-symbol,.block-add.clear_messages .block-symbol,.block-add.pin_message .block-symbol,.block-add.unpin_message .block-symbol,.block-add.set_nickname .block-symbol{color:#ffc18a}
 @media(max-width:600px){.beginner-guide>b{padding-right:0}.guide-close{position:static;float:right}}
+
+
+/* Kategorie biblioteki bloczków */
+.category-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 16px}.category-tab{border:1px solid var(--line,#334155);background:rgba(255,255,255,.04);color:inherit;border-radius:999px;padding:6px 10px;font-size:11px;cursor:pointer}.category-tab.active{background:rgba(99,102,241,.18);border-color:#818cf8;color:inherit;font-weight:700}
