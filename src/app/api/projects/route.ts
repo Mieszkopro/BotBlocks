@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 
-type BlockKind = 'trigger' | 'reply' | 'condition' | 'channel' | 'delay' | 'reaction' | 'add_role' | 'remove_role' | 'delete_message' | 'dm' | 'random_reply' | 'timeout_member' | 'kick_member' | 'ban_member' | 'clear_messages' | 'pin_message' | 'unpin_message' | 'set_nickname';
-type Block = { id: number; kind: BlockKind; value: string; x?: number; y?: number; nextId?: number | null };
+type BlockKind = 'trigger' | 'reply' | 'condition' | 'channel' | 'delay' | 'reaction' | 'add_role' | 'remove_role' | 'delete_message' | 'dm' | 'random_reply' | 'timeout_member' | 'kick_member' | 'ban_member' | 'clear_messages' | 'pin_message' | 'unpin_message' | 'set_nickname' | 'mention_user' | 'create_thread' | 'lock_channel' | 'unlock_channel' | 'send_embed' | 'server_info';
+type Block = { id: number; kind: BlockKind; value: string; x?: number; y?: number; nextId?: number | null; nextTrueId?: number | null; nextFalseId?: number | null };
 type BotProfile = { bot_display_name?: unknown; bot_description?: unknown; bot_activity?: unknown; bot_avatar_url?: unknown; bot_status_text?: unknown; bot_activity_type?: unknown };
 function validProfile(value: BotProfile) {
   const fields: [unknown, number][] = [[value.bot_display_name,32],[value.bot_description,500],[value.bot_activity,100],[value.bot_avatar_url,500],[value.bot_status_text,120]];
@@ -17,8 +17,8 @@ function validBlocks(value: unknown): value is Block[] {
   return Array.isArray(value) && value.length <= 200 && value.every((block) =>
     block && typeof block === 'object' &&
     Number.isInteger(block.id) &&
-    (['trigger', 'reply', 'condition', 'channel', 'delay', 'reaction', 'add_role', 'remove_role', 'delete_message', 'dm', 'random_reply', 'timeout_member', 'kick_member', 'ban_member', 'clear_messages', 'pin_message', 'unpin_message', 'set_nickname'] as string[]).includes(block.kind) &&
-    typeof block.value === 'string' && block.value.length <= 2000 && (block.x === undefined || (typeof block.x === 'number' && Number.isFinite(block.x) && block.x >= 0 && block.x <= 1400)) && (block.y === undefined || (typeof block.y === 'number' && Number.isFinite(block.y) && block.y >= 0 && block.y <= 1100)) && (block.nextId === undefined || block.nextId === null || (Number.isInteger(block.nextId) && value.some((candidate) => candidate && typeof candidate === 'object' && (candidate as {id?: unknown}).id === block.nextId)))
+    (['trigger', 'reply', 'condition', 'channel', 'delay', 'reaction', 'add_role', 'remove_role', 'delete_message', 'dm', 'random_reply', 'timeout_member', 'kick_member', 'ban_member', 'clear_messages', 'pin_message', 'unpin_message', 'set_nickname', 'mention_user', 'create_thread', 'lock_channel', 'unlock_channel', 'send_embed', 'server_info'] as string[]).includes(block.kind) &&
+    typeof block.value === 'string' && block.value.length <= 2000 && (block.x === undefined || (typeof block.x === 'number' && Number.isFinite(block.x) && block.x >= 0 && block.x <= 1400)) && (block.y === undefined || (typeof block.y === 'number' && Number.isFinite(block.y) && block.y >= 0 && block.y <= 1100)) && (block.nextId === undefined || block.nextId === null || (Number.isInteger(block.nextId) && value.some((candidate) => candidate && typeof candidate === 'object' && (candidate as {id?: unknown}).id === block.nextId))) && ['nextTrueId','nextFalseId'].every((field) => { const target = (block as Record<string, unknown>)[field]; return target === undefined || target === null || (block.kind === 'condition' && Number.isInteger(target) && value.some((candidate) => candidate && typeof candidate === 'object' && (candidate as {id?: unknown}).id === target)); })
   );
 }
 
