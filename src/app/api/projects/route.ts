@@ -53,9 +53,9 @@ export async function POST(request: Request) {
   if (typeof payload.id === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(payload.id)) {
     const { data, error } = await supabase.from('bot_projects')
       .update({ name: payload.name.trim(), blocks: payload.blocks, ...profile, updated_at: new Date().toISOString() })
-      .eq('id', payload.id).select('id,name,blocks,bot_display_name,bot_description,bot_activity,bot_avatar_url,bot_status_text,bot_activity_type,updated_at').maybeSingle();
+      .eq('id', payload.id).eq('user_id', user.id).select('id,name,blocks,bot_display_name,bot_description,bot_activity,bot_avatar_url,bot_status_text,bot_activity_type,updated_at').maybeSingle();
     if (error) return NextResponse.json({ error: 'Nie udało się zaktualizować projektu.' }, { status: 500 });
-    if (!data) return NextResponse.json({ error: 'Nie znaleziono projektu.' }, { status: 404 });
+    if (!data) return NextResponse.json({ error: 'Nie znaleziono projektu lub nie masz do niego dostępu.' }, { status: 404 });
     return NextResponse.json({ project: data });
   }
 
