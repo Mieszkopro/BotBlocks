@@ -4,7 +4,22 @@ import Link from 'next/link';
 import { Bot, Blocks, Code2, Play, Plus, Save, Trash2, Zap, LogOut, FolderOpen } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 
-type Block = { id: number; kind: 'trigger' | 'reply'; value: string };
+type BlockKind = 'trigger' | 'reply' | 'condition' | 'channel' | 'delay' | 'reaction' | 'add_role' | 'remove_role' | 'delete_message' | 'dm' | 'random_reply';
+type Block = { id: number; kind: BlockKind; value: string };
+const blockOptions: { kind: BlockKind; title: string; hint: string; initial: string }[] = [
+  { kind: 'trigger', title: 'Zdarzenie', hint: 'Kiedy użyto komendy', initial: '!komenda' },
+  { kind: 'reply', title: 'Wiadomość', hint: 'Wyślij odpowiedź', initial: 'Cześć! {user}' },
+  { kind: 'condition', title: 'Warunek', hint: 'Sprawdź treść lub rolę', initial: 'contains:hej' },
+  { kind: 'channel', title: 'Kanał', hint: 'Wybierz kanał docelowy', initial: '#ogólny' },
+  { kind: 'delay', title: 'Opóźnienie', hint: 'Poczekaj (sekundy)', initial: '2' },
+  { kind: 'reaction', title: 'Reakcja emoji', hint: 'Dodaj reakcję', initial: '👍' },
+  { kind: 'add_role', title: 'Dodaj rolę', hint: 'Nadaj rolę autorowi', initial: 'Nazwa roli' },
+  { kind: 'remove_role', title: 'Usuń rolę', hint: 'Zabierz rolę autorowi', initial: 'Nazwa roli' },
+  { kind: 'delete_message', title: 'Usuń wiadomość', hint: 'Usuń komendę użytkownika', initial: 'Usuń' },
+  { kind: 'dm', title: 'Prywatna wiadomość', hint: 'Wyślij DM autorowi', initial: 'Wiadomość prywatna' },
+  { kind: 'random_reply', title: 'Losowa odpowiedź', hint: 'Wybierz losową linijkę', initial: 'Pierwsza odpowiedź\nDruga odpowiedź' },
+];
+const blockTitle = (kind: BlockKind) => blockOptions.find((item) => item.kind === kind)?.title ?? kind;
 type Project = { id: string; name: string; blocks: Block[]; updated_at: string };
 type BotCredential = { project_id: string; bot_username: string | null; enabled: boolean; runtime_status: 'stopped'|'starting'|'online'|'error'; runtime_message: string | null; last_seen_at: string | null };
 const initial: Block[] = [
@@ -68,27 +83,36 @@ export default function Home() {
   }, [userEmail, projectId]);
 
   const code = useMemo(() => {
-    const triggers = blocks.filter(b => b.kind === 'trigger');
-    const pairs = triggers.map(trigger => {
-      const index = blocks.indexOf(trigger);
-      const reply = blocks.slice(index + 1).find(b => b.kind === 'reply') ?? blocks.find(b => b.kind === 'reply');
-      return reply ? { trigger: trigger.value, reply: reply.value } : null;
-    }).filter((pair): pair is { trigger: string; reply: string } => Boolean(pair));
-    const branches = pairs.map((pair, index) =>
-      `${index === 0 ? 'if' : 'else if'} (message.content === ${JSON.stringify(pair.trigger)}) {
-    await message.reply(${JSON.stringify(pair.reply)});
-  }`
-    ).join(' ');
-    return `// Szkic dla discord.js v14
-client.on('messageCreate', async (message) => {
-  if (message.author.bot) return;
-  ${branches || '// Dodaj bloczek zdarzenia i wiadomości.'}
-});`;
+    const lines = ["// Kod wykonywany przez BotBlocks Runner", "client.on('messageCreate', async (message) => {", "  if (message.author.bot) return;"];
+    const triggers = blocks.filter((block) => block.kind === 'trigger');
+    for (const trigger of triggers) {
+      lines.push('  if (message.content === ' + JSON.stringify(trigger.value) + ') {');
+      const from = blocks.indexOf(trigger) + 1;
+      const nextTrigger = blocks.findIndex((block, index) => index >= from && block.kind === 'trigger');
+      const actions = blocks.slice(from, nextTrigger < 0 ? undefined : nextTrigger);
+      for (const action of actions) {
+        const value = JSON.stringify(action.value);
+        if (action.kind === 'reply') lines.push('    await channel.send(' + value + ');');
+        else if (action.kind === 'condition') lines.push('    // Warunek: ' + action.value + ' (fałsz zatrzymuje akcje tej komendy)');
+        else if (action.kind === 'channel') lines.push('    // Kanał docelowy: ' + action.value);
+        else if (action.kind === 'delay') lines.push('    await wait(' + Math.min(60, Math.max(0, Number(action.value) || 0)) + ' * 1000);');
+        else if (action.kind === 'reaction') lines.push('    await message.react(' + value + ');');
+        else if (action.kind === 'add_role') lines.push('    await member.roles.add(' + value + ');');
+        else if (action.kind === 'remove_role') lines.push('    await member.roles.remove(' + value + ');');
+        else if (action.kind === 'delete_message') lines.push('    await message.delete();');
+        else if (action.kind === 'dm') lines.push('    await message.author.send(' + value + ');');
+        else if (action.kind === 'random_reply') lines.push('    // Losowa odpowiedź z listy: ' + action.value.replaceAll('\\n', ' / '));
+      }
+      lines.push('  }');
+    }
+    lines.push('});');
+    return lines.join('\\n');
   }, [blocks]);
 
-  function add(kind: Block['kind']) {
+  function add(kind: BlockKind) {
     const id = Math.max(0, ...blocks.map(b => b.id)) + 1;
-    setBlocks([...blocks, { id, kind, value: kind === 'trigger' ? '!nowa-komenda' : 'Nowa wiadomość' }]);
+    const option = blockOptions.find((item) => item.kind === kind);
+    setBlocks([...blocks, { id, kind, value: option?.initial ?? '' }]);
     setSelected(id);
   }
   function update(value: string) { setBlocks(blocks.map(b => b.id === selected ? { ...b, value } : b)); }
@@ -168,12 +192,12 @@ client.on('messageCreate', async (message) => {
     <section className="hero"><div><div className="eyebrow"><Zap size={14}/> DISCORD BOT BUILDER</div><h1>Twój bot. Twoje zasady.<br/><span>Bez pisania kodu.</span></h1><p>Układaj bloczki, łącz logikę i twórz własnego bota Discord.</p></div><div className="hero-icon"><Bot size={58}/><span>EDYTOR BLOCZKOWY</span></div></section>
     <section className="project-bar"><label htmlFor="project-name">NAZWA PROJEKTU</label><input id="project-name" value={projectName} maxLength={80} onChange={e=>setProjectName(e.target.value)}/>{userEmail && <><label htmlFor="saved-projects"><FolderOpen size={13}/> ZAPISANE</label><select id="saved-projects" value={projectId ?? ''} onChange={e=>{const p=projects.find(item=>item.id===e.target.value);if(p)openProject(p);else{setProjectId(null);setProjectName('Nowy projekt');setBlocks(initial);setSelected(1);}}}><option value="">Nowy projekt</option>{projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></>}{notice && <span className="notice" role="status">{notice}</span>}</section>
     <section className="workspace">
-      <aside className="sidebar"><div className="side-title">BIBLIOTEKA BLOCZKÓW</div><button className="block-add trigger" onClick={() => add('trigger')}><span className="block-symbol">⚡</span><span><b>Zdarzenia</b><small>Kiedy użyto komendy</small></span><Plus size={16}/></button><button className="block-add reply" onClick={() => add('reply')}><span className="block-symbol">↗</span><span><b>Wiadomości</b><small>Wyślij odpowiedź</small></span><Plus size={16}/></button><div className="sidebar-note">Dodaj bloczek, a następnie wybierz go, aby edytować treść.</div></aside>
+      <aside className="sidebar"><div className="side-title">BIBLIOTEKA BLOCZKÓW</div>{blockOptions.map((option) => <button key={option.kind} className={'block-add ' + option.kind} onClick={() => add(option.kind)}><span className="block-symbol">{option.kind === 'trigger' ? '⚡' : option.kind === 'reply' ? '↗' : option.kind === 'condition' ? '◇' : option.kind === 'reaction' ? '😊' : option.kind === 'delay' ? '◷' : option.kind.includes('role') ? '♟' : option.kind === 'channel' ? '#' : option.kind === 'delete_message' ? '⌫' : option.kind === 'dm' ? '✉' : '🎲'}</span><span><b>{option.title}</b><small>{option.hint}</small></span><Plus size={16}/></button>)}<div className="sidebar-note">Dodaj bloczki i przeciągaj je, aby ustawić kolejność wykonywania. Warunek zatrzymuje dalsze akcje, jeśli nie jest spełniony.</div></aside>
       <section className="editor"><div className="panel-head"><div><span className="panel-kicker">EDYTOR</span><h2>{projectName || 'Nowy projekt'}</h2></div><div className="tabs"><button className={tab==='blocks'?'active':''} onClick={()=>setTab('blocks')}><Blocks size={15}/> Bloczki</button><button className={tab==='code'?'active':''} onClick={()=>setTab('code')}><Code2 size={15}/> Kod</button></div></div>
-        {tab==='blocks' ? <div className="canvas"><div className="canvas-hint">KLIKNIJ BLOCZEK, ABY EDYTOWAĆ</div><div className="stack">{blocks.map((b,i)=><button key={b.id} draggable onDragStart={e=>{setDraggedId(b.id);e.dataTransfer.effectAllowed='move';}} onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();if(draggedId!==null)reorderBlocks(draggedId,b.id);setDraggedId(null);}} onDragEnd={()=>setDraggedId(null)} onClick={()=>setSelected(b.id)} className={`logic-block ${b.kind} ${selected===b.id?'chosen':''} ${draggedId===b.id?'dragging':''}`}><span className="block-label">{b.kind==='trigger'?'KIEDY UŻYTO KOMENDY':'WYŚLIJ WIADOMOŚĆ'}</span><strong>{b.value}</strong>{i===0&&b.kind==='trigger'?<span className="connector"/>:null}</button>)}</div></div> : <pre className="code">{code}</pre>}
+        {tab==='blocks' ? <div className="canvas"><div className="canvas-hint">KLIKNIJ BLOCZEK, ABY EDYTOWAĆ</div><div className="stack">{blocks.map((b,i)=><button key={b.id} draggable onDragStart={e=>{setDraggedId(b.id);e.dataTransfer.effectAllowed='move';}} onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();if(draggedId!==null)reorderBlocks(draggedId,b.id);setDraggedId(null);}} onDragEnd={()=>setDraggedId(null)} onClick={()=>setSelected(b.id)} className={`logic-block ${b.kind} ${selected===b.id?'chosen':''} ${draggedId===b.id?'dragging':''}`}><span className="block-label">{blockTitle(b.kind).toLocaleUpperCase('pl-PL')}</span><strong>{b.value}</strong>{i===0&&b.kind==='trigger'?<span className="connector"/>:null}</button>)}</div></div> : <pre className="code">{code}</pre>}
         <div className="panel-foot"><span>{blocks.length} bloczków w projekcie</span><button className="run" onClick={()=>setNotice('Podgląd kodu. Aby uruchomić bota, dodaj token i skonfiguruj BotBlocks Runner.') }><Play size={15} fill="currentColor"/> Podgląd</button></div>
       </section>
-      <aside className="properties"><div className="side-title">WŁAŚCIWOŚCI</div>{active ? <><label>Typ bloczka</label><div className="property-type">{active.kind==='trigger'?'⚡ Zdarzenie':'↗ Wiadomość'}</div><label>Treść</label><input value={active.value} onChange={e=>update(e.target.value)}/><button className="delete" onClick={remove}><Trash2 size={15}/> Usuń bloczek</button></>:<p className="empty">Wybierz bloczek na planszy, aby zmienić jego ustawienia.</p>}<div className="secure bot-control"><span>🔒</span><b>Bot Discord</b>{!userEmail ? <p>Zaloguj się, aby dodać token bota.</p> : !projectId ? <p>Najpierw zapisz projekt, aby przypisać do niego token Discord.</p> : <><p>{botCredential?.bot_username ? <>Połączony bot: <strong>{botCredential.bot_username}</strong></> : 'Dodaj token bota. Token jest szyfrowany na serwerze i nie jest wyświetlany ponownie.'}</p><input className="token-input" type="password" autoComplete="new-password" spellCheck={false} placeholder="Wklej token bota Discord" value={tokenDraft} onChange={e=>setTokenDraft(e.target.value)}/><button className="token-save" onClick={saveBotToken} disabled={botBusy || !tokenDraft.trim()}>{botBusy ? 'Przetwarzanie…' : 'Sprawdź i zapisz token'}</button>{botCredential && <><div className="runtime-line"><span className={`runtime-dot ${botCredential.runtime_status}`}/><span>Status: <strong>{({stopped:'Zatrzymany',starting:'Uruchamianie',online:'Online',error:'Błąd'})[botCredential.runtime_status]}</strong></span></div>{botCredential.runtime_message && <small className="runtime-message">{botCredential.runtime_message}</small>}<div className="bot-actions"><button onClick={toggleBot} disabled={botBusy || botCredential.runtime_status==='starting'}>{botCredential.enabled ? 'Zatrzymaj bota' : 'Uruchom bota'}</button><button className="token-remove" onClick={removeBotToken} disabled={botBusy}>Usuń token</button></div></>}{botNotice && <small className="runtime-message" role="status">{botNotice}</small>}<p className="runtime-help">Do pracy 24/7 potrzebny jest uruchomiony BotBlocks Runner. Instrukcja znajduje się w repozytorium: runner/README.md.</p></>}</div></aside>
+      <aside className="properties"><div className="side-title">WŁAŚCIWOŚCI</div>{active ? <><label>Typ bloczka</label><div className="property-type">{blockTitle(active.kind)}</div><label>Treść</label><input value={active.value} onChange={e=>update(e.target.value)}/><button className="delete" onClick={remove}><Trash2 size={15}/> Usuń bloczek</button></>:<p className="empty">Wybierz bloczek na planszy, aby zmienić jego ustawienia.</p>}<div className="secure bot-control"><span>🔒</span><b>Bot Discord</b>{!userEmail ? <p>Zaloguj się, aby dodać token bota.</p> : !projectId ? <p>Najpierw zapisz projekt, aby przypisać do niego token Discord.</p> : <><p>{botCredential?.bot_username ? <>Połączony bot: <strong>{botCredential.bot_username}</strong></> : 'Dodaj token bota. Token jest szyfrowany na serwerze i nie jest wyświetlany ponownie.'}</p><input className="token-input" type="password" autoComplete="new-password" spellCheck={false} placeholder="Wklej token bota Discord" value={tokenDraft} onChange={e=>setTokenDraft(e.target.value)}/><button className="token-save" onClick={saveBotToken} disabled={botBusy || !tokenDraft.trim()}>{botBusy ? 'Przetwarzanie…' : 'Sprawdź i zapisz token'}</button>{botCredential && <><div className="runtime-line"><span className={`runtime-dot ${botCredential.runtime_status}`}/><span>Status: <strong>{({stopped:'Zatrzymany',starting:'Uruchamianie',online:'Online',error:'Błąd'})[botCredential.runtime_status]}</strong></span></div>{botCredential.runtime_message && <small className="runtime-message">{botCredential.runtime_message}</small>}<div className="bot-actions"><button onClick={toggleBot} disabled={botBusy || botCredential.runtime_status==='starting'}>{botCredential.enabled ? 'Zatrzymaj bota' : 'Uruchom bota'}</button><button className="token-remove" onClick={removeBotToken} disabled={botBusy}>Usuń token</button></div></>}{botNotice && <small className="runtime-message" role="status">{botNotice}</small>}<p className="runtime-help">Do pracy 24/7 potrzebny jest uruchomiony BotBlocks Runner. Instrukcja znajduje się w repozytorium: runner/README.md.</p></>}</div></aside>
     </section>
     <footer>BOTBLOCKS <span>•</span> WERSJA ROZWOJOWA <span className="foot-right">Zapis projektów wymaga konta. Bot 24/7 wymaga uruchomionego Runnera.</span></footer>
   </main>;
