@@ -8,6 +8,7 @@ function validProfile(value: BotProfile) {
   const fields: [unknown, number][] = [[value.bot_display_name,32],[value.bot_description,500],[value.bot_activity,100],[value.bot_avatar_url,500],[value.bot_status_text,120]];
   if (value.bot_activity_type !== undefined && value.bot_activity_type !== null && !['Playing','Watching','Listening','Competing'].includes(String(value.bot_activity_type))) return false;
   if (!fields.every(([v,max]) => v === undefined || v === null || (typeof v === 'string' && v.length <= max))) return false;
+  if (typeof value.bot_display_name === 'string' && value.bot_display_name.trim() && !/^[a-z0-9_.]{2,32}$/.test(value.bot_display_name.trim())) return false;
   if (typeof value.bot_avatar_url === 'string' && value.bot_avatar_url.trim()) { try { const url = new URL(value.bot_avatar_url); if (url.protocol !== 'https:') return false; } catch { return false; } }
   return true;
 }
@@ -46,7 +47,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Sprawdź nazwę projektu i bloczki.' }, { status: 400 });
   }
 
-  if (!validProfile(payload)) return NextResponse.json({ error: 'Sprawdź ustawienia profilu bota. Zdjęcie musi mieć poprawny adres HTTPS.' }, { status: 400 });
+  if (!validProfile(payload)) return NextResponse.json({ error: 'Sprawdź profil: nazwa Discord musi mieć 2–32 znaki (małe litery, cyfry, kropka lub podkreślenie), a zdjęcie poprawny adres HTTPS.' }, { status: 400 });
   const profile = { bot_display_name: typeof payload.bot_display_name === 'string' ? payload.bot_display_name.trim() : '', bot_description: typeof payload.bot_description === 'string' ? payload.bot_description.trim() : '', bot_activity: typeof payload.bot_activity === 'string' ? payload.bot_activity.trim() : '', bot_avatar_url: typeof payload.bot_avatar_url === 'string' ? payload.bot_avatar_url.trim() : '', bot_status_text: typeof payload.bot_status_text === 'string' ? payload.bot_status_text.trim() : '', bot_activity_type: typeof payload.bot_activity_type === 'string' ? payload.bot_activity_type : 'Playing' };
 
   if (typeof payload.id === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(payload.id)) {
