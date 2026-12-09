@@ -100,7 +100,7 @@ export default function Home() {
       }
     };
     void refresh();
-    const timer = window.setInterval(() => void refresh(), 10000);
+    const timer = window.setInterval(() => void refresh(), 2000);
     return () => { alive = false; window.clearInterval(timer); };
   }, [userEmail, projectId]);
 
@@ -230,9 +230,9 @@ export default function Home() {
       if (!stopResponse.ok) throw new Error(stopBody.error || 'Nie udało się zatrzymać bota przed restartem.');
       setBotCredential(current => current ? { ...current, ...stopBody.credential } : current);
       setBotNotice('Bot jest zatrzymywany. Czekam na worker, aby zamknął połączenie…');
-      // Runner sprawdza polecenia co 15 sekund. Odczekanie 17 sekund
-      // pozwala mu odebrać polecenie zatrzymania przed ponownym startem.
-      await new Promise(resolve => window.setTimeout(resolve, 17000));
+      // Runner sprawdza polecenia co 2 sekundy; krótka przerwa pozwala
+      // mu odebrać polecenie zatrzymania przed ponownym startem.
+      await new Promise(resolve => window.setTimeout(resolve, 2500));
       const startResponse = await fetch('/api/bot-credentials', {
         method: 'PATCH', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ projectId, action: 'start' }),
