@@ -55,7 +55,7 @@ async function startBot(credential, blocks) {
   const token = decryptToken(credential);
   const fingerprint = [credential.token_ciphertext, credential.token_iv, credential.token_auth_tag].join('.');
   const current = running.get(credential.id);
-  if (current?.fingerprint === fingerprint) { current.blocks = blocks; return; }
+  if (current?.fingerprint === fingerprint) {\n    current.blocks = blocks;\n    // Heartbeat: also repairs a stale `starting` status if the ready event was missed.\n    if (current.client.isReady()) {\n      await setStatus(credential.id, 'online', `Połączono jako ${current.client.user?.tag ?? credential.bot_username}.`);\n    } else {\n      await setStatus(credential.id, 'starting', 'Łączenie z Discord…');\n    }\n    return;\n  }
   if (current) await stopBot(credential.id);
 
   const client = new Client({
@@ -65,7 +65,7 @@ async function startBot(credential, blocks) {
   const entry = { client, fingerprint, blocks };
   running.set(credential.id, entry);
 
-  client.once('ready', () => {
+  client.once('clientReady', () => {
     if (running.get(credential.id) !== entry) return;
     console.log(`[worker] online: ${client.user?.tag ?? credential.bot_username} / ${credential.project_id}`);
     void setStatus(credential.id, 'online', `Połączono jako ${client.user?.tag ?? credential.bot_username}.`);
@@ -80,7 +80,7 @@ async function startBot(credential, blocks) {
     }
   });
 
-  client.on('error', (error) => console.error('[worker] Discord client error:', error.message));
+  client.on('shardDisconnect', () => {\n    if (running.get(credential.id) === entry) void setStatus(credential.id, 'starting', 'Utracono połączenie z Discord. Ponawiam łączenie…');\n  });\n  client.on('shardReconnecting', () => {\n    if (running.get(credential.id) === entry) void setStatus(credential.id, 'starting', 'Ponowne łączenie z Discord…');\n  });\n  client.on('shardResume', () => {\n    if (running.get(credential.id) === entry && client.isReady()) void setStatus(credential.id, 'online', `Połączono jako ${client.user?.tag ?? credential.bot_username}.`);\n  });\n  client.on('error', (error) => console.error('[worker] Discord client error:', error.message));
   try {
     await client.login(token);
   } catch (error) {
