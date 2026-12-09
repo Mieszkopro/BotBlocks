@@ -22,9 +22,9 @@ export function commandBlocks(blocks, content) {
   const ordered = normalizeBlocks(blocks);
   const index = ordered.findIndex((block) => block.kind === 'trigger' && block.value === content);
   if (index < 0) return [];
-  return ordered.slice(index + 1).takeWhile
-    ? ordered.slice(index + 1).takeWhile((block) => block.kind !== 'trigger')
-    : ordered.slice(index + 1).filter((block) => block.kind !== 'trigger').slice(0, ordered.slice(index + 1).findIndex((block) => block.kind === 'trigger') < 0 ? undefined : ordered.slice(index + 1).findIndex((block) => block.kind === 'trigger'));
+  const rest = ordered.slice(index + 1);
+  const nextTrigger = rest.findIndex((block) => block.kind === 'trigger');
+  return nextTrigger < 0 ? rest : rest.slice(0, nextTrigger);
 }
 
 function interpolate(value, message) {
