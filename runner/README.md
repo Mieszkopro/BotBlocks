@@ -31,7 +31,10 @@ Run this container as a persistent service with automatic restart enabled. Railw
 
 - Polls Supabase every 15 seconds for enabled bot credentials.
 - Decrypts tokens in memory with AES-256-GCM and opens Discord Gateway clients.
-- Supports exact text triggers (`trigger`) and replies (`reply`) in each saved project.
+- Supports exact command triggers, text replies, conditional checks, channel routing, delays, emoji reactions, role assignment/removal, deleting the command message, direct messages, and random replies.
+- Reply variables: `{user}`, `{username}`, `{server}`, and `{channel}`.
+- Conditions: `contains:text`, `starts:text`, `equals:text`, `has-role:Role name`, and `is-admin`. A failed condition skips the remaining actions for that command.
+- Channel and role blocks accept a name or Discord ID. Delays are limited to 60 seconds.
 - Ignores messages from bots and does not respond outside guilds.
 - Updates each bot's runtime status in `bot_credentials`.
 - Stops clients when a user disables or removes a bot.
@@ -41,4 +44,4 @@ Run this container as a persistent service with automatic restart enabled. Railw
 - The runner requires the Supabase service-role key because it is a trusted backend worker. Keep it only in the worker's secret environment.
 - Tokens are encrypted in the database; plaintext is used only in server/worker memory when connecting to Discord.
 - Use one runner instance initially. Multiple replicas would need leader election to avoid starting duplicate Discord sessions.
-- This initial runtime executes only the two block types currently supported by the editor. It is not a general-purpose JavaScript sandbox.
+- The runner executes only the supported visual block types; it is not a general-purpose JavaScript sandbox. Some actions depend on the bot's server permissions and role hierarchy.
