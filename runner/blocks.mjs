@@ -20,7 +20,7 @@ export function matchesCondition(expression, message) {
   }
 }
 
-export function commandBlocks(blocks, content) {
+export function commandBlocks(blocks, content, message = null) {
   const ordered = normalizeBlocks(blocks);
   const trigger = ordered.find((block) => block.kind === 'trigger' && (block.value === content || String(content).startsWith(block.value + ' ')));
   if (!trigger) return [];
@@ -28,14 +28,21 @@ export function commandBlocks(blocks, content) {
     const byId = new Map(ordered.map((block) => [block.id, block]));
     const actions = [];
     const seen = new Set([trigger.id]);
-    let nextId = trigger.nextId ?? null;
-    while (nextId !== null && !seen.has(nextId)) {
-      seen.add(nextId);
-      const next = byId.get(nextId);
-      if (!next) break;
-      actions.push(next);
-      nextId = next.nextId ?? null;
-    }
+    const walk = (startId) => {
+      let nextId = startId ?? null;
+      while (nextId !== null && !seen.has(nextId)) {
+        seen.add(nextId);
+        const next = byId.get(nextId);
+        if (!next) break;
+        actions.push(next);
+        if (next.kind === 'condition' && (next.nextTrueId != null || next.nextFalseId != null)) {
+          walk(message && matchesCondition(next.value, message) ? next.nextTrueId : next.nextFalseId);
+          return;
+        }
+        nextId = next.nextId ?? null;
+      }
+    };
+    walk(trigger.nextId ?? null);
     return actions;
   }
   const index = ordered.indexOf(trigger);
@@ -79,7 +86,7 @@ async function explain(message, text) {
 }
 
 export async function executeCommand(blocks, message) {
-  const actions = commandBlocks(blocks, message.content);
+  const actions = commandBlocks(blocks, message.content, message);
   if (!actions.length) return false;
   let target = message.channel;
   const mentionedMember = message.mentions?.members?.first?.() ?? null;
@@ -87,7 +94,7 @@ export async function executeCommand(blocks, message) {
   for (const block of actions) {
     const value = block.value.trim();
     const kind = BLOCK_ALIASES[block.kind] ?? block.kind;
-    if (kind === 'condition' && !matchesCondition(value, message)) return true;
+    if (kind === 'condition') continue;
     if (kind === 'channel') {
       const channel = await resolveChannel(message.guild, value);
       if (channel) target = channel;
@@ -113,6 +120,18 @@ export async function executeCommand(blocks, message) {
       }
     } else if (kind === 'delete_message') {
       if (botHas(message, 'ManageMessages')) await message.delete().catch(() => null);
+    } else if (kind === 'mention_user') {
+      if (value) await target.send({ content: interpolate(value, message).slice(0, 2000), allowedMentions: { users: [message.author.id] } });
+    } else if (kind === 'send_embed') {
+      const [title, ...descriptionParts] = value.split('|');
+      await target.send({ embeds: [{ title: interpolate(title.trim(), message).slice(0, 256), description: interpolate(descriptionParts.join('|').trim(), message).slice(0, 4000) || ' ' }] });
+    } else if (kind === 'create_thread') {
+      if (botHas(message, 'CreatePublicThreads')) await message.startThread({ name: value.slice(0, 100) || 'Dyskusja', autoArchiveDuration: 1440 }).catch(() => null);
+    } else if (kind === 'lock_channel' || kind === 'unlock_channel') {
+      if (message.member?.permissions?.has('Administrator') && botHas(message, 'ManageChannels')) await message.channel.permissionOverwrites.edit(message.guild.roles.everyone, { SendMessages: kind === 'unlock_channel' ? null : false }).catch(() => null);
+      else await explain(message, 'Do blokowania kanału potrzebny jest administrator oraz uprawnienie „Zarządzanie kanałami”.');
+    } else if (kind === 'server_info') {
+      await target.send({ content: interpolate(value, message) + '\\nSerwer: ' + (message.guild?.name ?? 'DM') + '\\nCzłonkowie: ' + (message.guild?.memberCount ?? '—'), allowedMentions: { parse: [] } });
     } else if (kind === 'dm') {
       if (value) await message.author.send({ content: interpolate(value, message).slice(0, 2000), allowedMentions: { parse: [] } }).catch(() => null);
     } else if (['timeout_member', 'kick_member', 'ban_member', 'set_nickname'].includes(kind)) {
