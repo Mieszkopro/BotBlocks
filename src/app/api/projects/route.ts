@@ -60,7 +60,7 @@ export async function POST(request: Request) {
 
   const { data, error } = await supabase.from('bot_projects')
     .insert({ user_id: user.id, name: payload.name.trim(), blocks: payload.blocks, ...profile })
-    .select('id,name,blocks,bot_display_name,bot_description,bot_activity,bot_avatar_url,bot_status_text,updated_at').single();
+    .select('id,name,blocks,bot_display_name,bot_description,bot_activity,bot_avatar_url,bot_status_text,bot_activity_type,updated_at').single();
   if (error) return NextResponse.json({ error: 'Nie udało się zapisać projektu.' }, { status: 500 });
   return NextResponse.json({ project: data }, { status: 201 });
 }
