@@ -190,7 +190,7 @@ async function reconcile() {
     for (const credential of credentials ?? []) {
       try {
         const { data: project, error: projectError } = await supabase.from('bot_projects')
-          .select('blocks,bot_display_name,bot_description,bot_activity,bot_avatar_url,bot_status_text,bot_activity_type').eq('id', credential.project_id).maybeSingle();
+          .select('id,blocks,bot_display_name,bot_description,bot_activity,bot_avatar_url,bot_status_text,bot_activity_type').eq('id', credential.project_id).maybeSingle();
         if (projectError || !project) {
           await setStatus(credential.id, 'error', 'Nie znaleziono projektu bota.');
           continue;
