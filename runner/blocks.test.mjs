@@ -42,3 +42,22 @@ test('matches commands with arguments without matching longer command names', ()
   assert.deepEqual(commandBlocks(blocks, '!banana').map((b) => b.kind), ['reply']);
   assert.deepEqual(commandBlocks(blocks, '!bananas').map((b) => b.kind), []);
 });
+
+test('follows explicitly connected blocks in visual graph order', () => {
+  const blocks = [
+    { id: 1, kind: 'trigger', value: '!hello', x: 900, y: 40, nextId: 3 },
+    { id: 2, kind: 'reply', value: 'not connected', x: 100, y: 200, nextId: null },
+    { id: 3, kind: 'reaction', value: '👋', x: 400, y: 400, nextId: 4 },
+    { id: 4, kind: 'reply', value: 'Connected!', x: 50, y: 600, nextId: null },
+  ];
+  assert.deepEqual(commandBlocks(blocks, '!hello').map((b) => b.id), [3, 4]);
+});
+
+test('stops safely when a stored graph contains a cycle', () => {
+  const blocks = [
+    { id: 1, kind: 'trigger', value: '!loop', nextId: 2 },
+    { id: 2, kind: 'reply', value: 'one', nextId: 3 },
+    { id: 3, kind: 'reply', value: 'two', nextId: 2 },
+  ];
+  assert.deepEqual(commandBlocks(blocks, '!loop').map((b) => b.id), [2, 3]);
+});
