@@ -22,11 +22,23 @@ export function matchesCondition(expression, message) {
 
 export function commandBlocks(blocks, content) {
   const ordered = normalizeBlocks(blocks);
-  const index = ordered.findIndex((block) =>
-    block.kind === 'trigger' &&
-    (block.value === content || String(content).startsWith(block.value + ' '))
-  );
-  if (index < 0) return [];
+  const trigger = ordered.find((block) => block.kind === 'trigger' && (block.value === content || String(content).startsWith(block.value + ' ')));
+  if (!trigger) return [];
+  if (Object.prototype.hasOwnProperty.call(trigger, 'nextId')) {
+    const byId = new Map(ordered.map((block) => [block.id, block]));
+    const actions = [];
+    const seen = new Set([trigger.id]);
+    let nextId = trigger.nextId ?? null;
+    while (nextId !== null && !seen.has(nextId)) {
+      seen.add(nextId);
+      const next = byId.get(nextId);
+      if (!next) break;
+      actions.push(next);
+      nextId = next.nextId ?? null;
+    }
+    return actions;
+  }
+  const index = ordered.indexOf(trigger);
   const rest = ordered.slice(index + 1);
   const nextTrigger = rest.findIndex((block) => block.kind === 'trigger');
   return nextTrigger < 0 ? rest : rest.slice(0, nextTrigger);
