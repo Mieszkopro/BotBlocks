@@ -116,6 +116,7 @@ export default function Home() {
         else if (action.kind === 'delete_message') lines.push('    await message.delete();');
         else if (action.kind === 'dm') lines.push('    await message.author.send(' + value + ');');
         else if (action.kind === 'random_reply') lines.push('    // Losowa odpowiedź z listy: ' + action.value.replaceAll('\n', ' / '));
+        else if (['timeout_member','kick_member','ban_member','clear_messages','pin_message','unpin_message','set_nickname'].includes(action.kind)) lines.push('    // Akcja moderacji: ' + blockTitle(action.kind) + ' — tylko administrator; bot musi mieć odpowiednie uprawnienia.');
       }
       lines.push('  }');
     }
