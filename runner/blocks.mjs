@@ -20,7 +20,10 @@ export function matchesCondition(expression, message) {
 
 export function commandBlocks(blocks, content) {
   const ordered = normalizeBlocks(blocks);
-  const index = ordered.findIndex((block) => block.kind === 'trigger' && block.value === content);
+  const index = ordered.findIndex((block) =>
+    block.kind === 'trigger' &&
+    (block.value === content || String(content).startsWith(block.value + ' '))
+  );
   if (index < 0) return [];
   const rest = ordered.slice(index + 1);
   const nextTrigger = rest.findIndex((block) => block.kind === 'trigger');
@@ -53,10 +56,19 @@ async function resolveRole(guild, value) {
   return byId ?? guild.roles.cache.find((role) => role.name === raw) ?? null;
 }
 
+function botHas(message, permission) {
+  return Boolean(message.guild?.members?.me?.permissions?.has(permission));
+}
+
+async function explain(message, text) {
+  await message.reply({ content: text, allowedMentions: { parse: [] } }).catch(() => null);
+}
+
 export async function executeCommand(blocks, message) {
   const actions = commandBlocks(blocks, message.content);
   if (!actions.length) return false;
   let target = message.channel;
+  const mentionedMember = message.mentions?.members?.first?.() ?? null;
 
   for (const block of actions) {
     const value = block.value.trim();
@@ -64,6 +76,7 @@ export async function executeCommand(blocks, message) {
     if (block.kind === 'channel') {
       const channel = await resolveChannel(message.guild, value);
       if (channel) target = channel;
+      else await explain(message, 'Nie znaleziono kanału. Sprawdź nazwę lub ID i uprawnienia bota.');
     } else if (block.kind === 'delay') {
       const seconds = Math.max(0, Math.min(60, Number(value) || 0));
       if (seconds) await new Promise((resolve) => setTimeout(resolve, seconds * 1000));
@@ -79,36 +92,65 @@ export async function executeCommand(blocks, message) {
       if (value) await message.react(value).catch(() => null);
     } else if (block.kind === 'add_role' || block.kind === 'remove_role') {
       const role = await resolveRole(message.guild, value);
-      if (role && message.member?.manageable) {
+      if (role && message.member?.manageable && botHas(message, 'ManageRoles')) {
         if (block.kind === 'add_role') await message.member.roles.add(role).catch(() => null);
         else await message.member.roles.remove(role).catch(() => null);
       }
     } else if (block.kind === 'delete_message') {
-      await message.delete().catch(() => null);
+      if (botHas(message, 'ManageMessages')) await message.delete().catch(() => null);
     } else if (block.kind === 'dm') {
       if (value) await message.author.send({ content: interpolate(value, message).slice(0, 2000), allowedMentions: { parse: [] } }).catch(() => null);
-    } else if (['timeout_member', 'kick_member', 'ban_member'].includes(block.kind)) {
-      // Moderation actions are always administrator-only, even if the builder forgot to add a condition block.
-      if (!message.member?.permissions?.has('Administrator') || !message.member?.moderatable && block.kind === 'timeout_member') continue;
-      if (block.kind === 'timeout_member' && message.member?.moderatable) {
+    } else if (['timeout_member', 'kick_member', 'ban_member', 'set_nickname'].includes(block.kind)) {
+      if (!message.member?.permissions?.has('Administrator')) {
+        await explain(message, 'Tej akcji może użyć tylko administrator serwera.');
+        continue;
+      }
+      if (!mentionedMember) {
+        await explain(message, 'Oznacz osobę, której dotyczy ta akcja, np. !ban @użytkownik.');
+        continue;
+      }
+      if (!mentionedMember.manageable) {
+        await explain(message, 'Bot nie może zarządzać tą osobą. Sprawdź hierarchię ról.');
+        continue;
+      }
+      if (block.kind === 'timeout_member') {
+        if (!botHas(message, 'ModerateMembers') || !mentionedMember.moderatable) {
+          await explain(message, 'Bot potrzebuje uprawnienia „Moderuj członków”, a wskazana osoba musi być niżej w hierarchii ról.');
+          continue;
+        }
         const minutes = Math.max(1, Math.min(40320, Number(value) || 10));
-        await message.member.timeout(minutes * 60 * 1000, 'BotBlocks moderation command').catch(() => null);
-      } else if (block.kind === 'kick_member' && message.member?.kickable) {
-        await message.member.kick(value.slice(0, 512) || 'BotBlocks command').catch(() => null);
-      } else if (block.kind === 'ban_member' && message.member?.bannable) {
-        await message.member.ban({ reason: value.slice(0, 512) || 'BotBlocks command' }).catch(() => null);
+        await mentionedMember.timeout(minutes * 60 * 1000, 'BotBlocks moderation command').catch(() => null);
+      } else if (block.kind === 'kick_member') {
+        if (!botHas(message, 'KickMembers') || !mentionedMember.kickable) {
+          await explain(message, 'Bot potrzebuje uprawnienia „Wyrzucaj członków”, a wskazana osoba musi być niżej w hierarchii ról.');
+          continue;
+        }
+        await mentionedMember.kick(value.slice(0, 512) || 'BotBlocks command').catch(() => null);
+      } else if (block.kind === 'ban_member') {
+        if (!botHas(message, 'BanMembers') || !mentionedMember.bannable) {
+          await explain(message, 'Bot potrzebuje uprawnienia „Banuj członków”, a wskazana osoba musi być niżej w hierarchii ról.');
+          continue;
+        }
+        await mentionedMember.ban({ reason: value.slice(0, 512) || 'BotBlocks command' }).catch(() => null);
+      } else if (block.kind === 'set_nickname') {
+        if (!botHas(message, 'ManageNicknames')) {
+          await explain(message, 'Bot potrzebuje uprawnienia „Zarządzanie pseudonimami”.');
+          continue;
+        }
+        await mentionedMember.setNickname(value.slice(0, 32) || null).catch(() => null);
       }
     } else if (block.kind === 'clear_messages') {
-      if (message.member?.permissions?.has('Administrator') && message.guild?.members?.me?.permissions?.has('ManageMessages')) {
+      if (message.member?.permissions?.has('Administrator') && botHas(message, 'ManageMessages')) {
         const amount = Math.max(1, Math.min(100, Number(value) || 10));
         await target.bulkDelete(amount, true).catch(() => null);
+      } else {
+        await explain(message, 'Do czyszczenia czatu potrzebny jest administrator oraz uprawnienie bota „Zarządzanie wiadomościami”.');
       }
-    } else if (block.kind === 'pin_message') {
-      if (message.member?.permissions?.has('Administrator') && message.guild?.members?.me?.permissions?.has('ManageMessages')) await message.pin().catch(() => null);
-    } else if (block.kind === 'unpin_message') {
-      if (message.member?.permissions?.has('Administrator') && message.guild?.members?.me?.permissions?.has('ManageMessages')) await message.unpin().catch(() => null);
-    } else if (block.kind === 'set_nickname') {
-      if (message.member?.permissions?.has('Administrator') && message.member?.manageable) await message.member.setNickname(value.slice(0, 32) || null).catch(() => null);
+    } else if (block.kind === 'pin_message' || block.kind === 'unpin_message') {
+      if (message.member?.permissions?.has('Administrator') && botHas(message, 'ManageMessages')) {
+        if (block.kind === 'pin_message') await message.pin().catch(() => null);
+        else await message.unpin().catch(() => null);
+      }
     }
   }
   return true;
