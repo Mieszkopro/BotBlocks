@@ -3,9 +3,10 @@ import { createClient } from '@/lib/supabase/server';
 
 type BlockKind = 'trigger' | 'reply' | 'condition' | 'channel' | 'delay' | 'reaction' | 'add_role' | 'remove_role' | 'delete_message' | 'dm' | 'random_reply';
 type Block = { id: number; kind: BlockKind; value: string };
-type BotProfile = { bot_display_name?: unknown; bot_description?: unknown; bot_activity?: unknown; bot_avatar_url?: unknown; bot_status_text?: unknown };
+type BotProfile = { bot_display_name?: unknown; bot_description?: unknown; bot_activity?: unknown; bot_avatar_url?: unknown; bot_status_text?: unknown; bot_activity_type?: unknown };
 function validProfile(value: BotProfile) {
-  const fields: [unknown, number][] = [[value.bot_display_name,80],[value.bot_description,500],[value.bot_activity,100],[value.bot_avatar_url,500],[value.bot_status_text,120]];
+  const fields: [unknown, number][] = [[value.bot_display_name,32],[value.bot_description,500],[value.bot_activity,100],[value.bot_avatar_url,500],[value.bot_status_text,120]];
+  if (value.bot_activity_type !== undefined && value.bot_activity_type !== null && !['Playing','Watching','Listening','Competing'].includes(String(value.bot_activity_type))) return false;
   if (!fields.every(([v,max]) => v === undefined || v === null || (typeof v === 'string' && v.length <= max))) return false;
   if (typeof value.bot_avatar_url === 'string' && value.bot_avatar_url.trim()) { try { const url = new URL(value.bot_avatar_url); if (url.protocol !== 'https:') return false; } catch { return false; } }
   return true;
@@ -26,7 +27,7 @@ export async function GET() {
   if (authError || !user) return NextResponse.json({ error: 'Zaloguj się, aby zobaczyć projekty.' }, { status: 401 });
 
   const { data, error } = await supabase.from('bot_projects')
-    .select('id,name,blocks,bot_display_name,bot_description,bot_activity,bot_avatar_url,bot_status_text,created_at,updated_at')
+    .select('id,name,blocks,bot_display_name,bot_description,bot_activity,bot_avatar_url,bot_status_text,bot_activity_type,created_at,updated_at')
     .order('updated_at', { ascending: false });
   if (error) return NextResponse.json({ error: 'Nie udało się pobrać projektów.' }, { status: 500 });
   return NextResponse.json({ projects: data });
@@ -46,12 +47,12 @@ export async function POST(request: Request) {
   }
 
   if (!validProfile(payload)) return NextResponse.json({ error: 'Sprawdź ustawienia profilu bota. Zdjęcie musi mieć poprawny adres HTTPS.' }, { status: 400 });
-  const profile = { bot_display_name: typeof payload.bot_display_name === 'string' ? payload.bot_display_name.trim() : '', bot_description: typeof payload.bot_description === 'string' ? payload.bot_description.trim() : '', bot_activity: typeof payload.bot_activity === 'string' ? payload.bot_activity.trim() : '', bot_avatar_url: typeof payload.bot_avatar_url === 'string' ? payload.bot_avatar_url.trim() : '', bot_status_text: typeof payload.bot_status_text === 'string' ? payload.bot_status_text.trim() : '' };
+  const profile = { bot_display_name: typeof payload.bot_display_name === 'string' ? payload.bot_display_name.trim() : '', bot_description: typeof payload.bot_description === 'string' ? payload.bot_description.trim() : '', bot_activity: typeof payload.bot_activity === 'string' ? payload.bot_activity.trim() : '', bot_avatar_url: typeof payload.bot_avatar_url === 'string' ? payload.bot_avatar_url.trim() : '', bot_status_text: typeof payload.bot_status_text === 'string' ? payload.bot_status_text.trim() : '', bot_activity_type: typeof payload.bot_activity_type === 'string' ? payload.bot_activity_type : 'Playing' };
 
   if (typeof payload.id === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(payload.id)) {
     const { data, error } = await supabase.from('bot_projects')
       .update({ name: payload.name.trim(), blocks: payload.blocks, ...profile, updated_at: new Date().toISOString() })
-      .eq('id', payload.id).select('id,name,blocks,bot_display_name,bot_description,bot_activity,bot_avatar_url,bot_status_text,updated_at').maybeSingle();
+      .eq('id', payload.id).select('id,name,blocks,bot_display_name,bot_description,bot_activity,bot_avatar_url,bot_status_text,bot_activity_type,updated_at').maybeSingle();
     if (error) return NextResponse.json({ error: 'Nie udało się zaktualizować projektu.' }, { status: 500 });
     if (!data) return NextResponse.json({ error: 'Nie znaleziono projektu.' }, { status: 404 });
     return NextResponse.json({ project: data });
