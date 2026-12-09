@@ -27,7 +27,7 @@ const blockOptions: { kind: BlockKind; title: string; hint: string; initial: str
   { kind: 'unpin_message', title: 'Odepnij wiadomość', hint: 'Odepnij wiadomość z komendą', initial: 'Odepnij' },
 ];
 const blockTitle = (kind: BlockKind) => blockOptions.find((item) => item.kind === kind)?.title ?? kind;
-type Project = { id: string; name: string; blocks: Block[]; updated_at: string; bot_display_name?: string | null; bot_description?: string | null; bot_activity?: string | null; bot_avatar_url?: string | null; bot_status_text?: string | null; bot_activity_type?: string | null };
+type Project = { id: string; name: string; blocks: Block[]; updated_at: string; bot_credential?: { project_id: string; bot_username: string | null; enabled: boolean; runtime_status: string; runtime_message: string | null } | null; bot_display_name?: string | null; bot_description?: string | null; bot_activity?: string | null; bot_avatar_url?: string | null; bot_status_text?: string | null; bot_activity_type?: string | null };
 type BotCredential = { project_id: string; bot_username: string | null; enabled: boolean; runtime_status: 'stopped'|'starting'|'online'|'error'; runtime_message: string | null; last_seen_at: string | null };
 const initial: Block[] = [
   { id: 1, kind: 'trigger', value: '!hello' },
@@ -73,7 +73,15 @@ export default function Home() {
     fetch('/api/projects').then(async response => {
       const body = await response.json();
       if (!response.ok) throw new Error(body.error || 'Nie udało się pobrać projektów.');
-      if (alive) { const loaded = body.projects ?? []; setProjects(loaded); const wantedId = new URLSearchParams(window.location.search).get('project'); const wanted = loaded.find((item: Project) => item.id === wantedId); if (wanted) openProject(wanted); }
+      if (alive) {
+        const loaded: Project[] = body.projects ?? [];
+        setProjects(loaded);
+        const wantedId = new URLSearchParams(window.location.search).get('project');
+        const wanted = loaded.find((item) => item.id === wantedId);
+        const connectedBotProject = loaded.find((item) => item.bot_credential);
+        const selectedProject = wanted ?? connectedBotProject ?? loaded[0];
+        if (selectedProject) openProject(selectedProject);
+      }
     }).catch(error => { if (alive) setNotice(error.message); });
     return () => { alive = false; };
   }, [userEmail]);
@@ -134,7 +142,7 @@ export default function Home() {
   function reorderBlocks(fromId: number, toId: number) { const next = [...blocks]; const from = next.findIndex(b => b.id === fromId); const to = next.findIndex(b => b.id === toId); if (from < 0 || to < 0 || from === to) return; const [moved] = next.splice(from, 1); next.splice(to, 0, moved); setBlocks(next); }
   function remove() { setBlocks(blocks.filter(b => b.id !== selected)); setSelected(null); }
   function openProject(project: Project) {
-    setProjectId(project.id); setProjectName(project.name); setBlocks(project.blocks); setSelected(project.blocks[0]?.id ?? null); setBotDisplayName(project.bot_display_name ?? ''); setBotDescription(project.bot_description ?? ''); setBotActivity(project.bot_activity ?? ''); setBotAvatarUrl(project.bot_avatar_url ?? ''); setBotStatusText(project.bot_status_text ?? ''); setBotActivityType(project.bot_activity_type ?? 'Playing'); setNotice('Wczytano projekt.');
+    setProjectId(project.id); setProjectName(project.name); setBlocks(project.blocks); setSelected(project.blocks[0]?.id ?? null); setBotDisplayName(project.bot_display_name ?? ''); setBotDescription(project.bot_description ?? ''); setBotActivity(project.bot_activity ?? ''); setBotAvatarUrl(project.bot_avatar_url ?? ''); setBotStatusText(project.bot_status_text ?? ''); setBotActivityType(project.bot_activity_type ?? 'Playing'); setNotice(project.bot_credential ? `Wczytano projekt połączony z botem ${project.bot_credential.bot_username ?? ''}.` : 'Wczytano projekt.');
   }
   async function saveProject() {
     if (!userEmail) { window.location.href = '/auth'; return; }
