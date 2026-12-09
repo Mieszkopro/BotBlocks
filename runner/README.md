@@ -37,6 +37,9 @@ Run this container as a persistent service with automatic restart enabled. Railw
 - Channel and role blocks accept a name or Discord ID. Delays are limited to 60 seconds.
 - Ignores messages from bots and does not respond outside guilds.
 - Updates each bot's runtime status in `bot_credentials`.
+- Synchronizes the Discord bot username, avatar, and Playing/Watching/Listening/Competing presence from each project's profile settings. Profile sync runs after login and when saved settings change.
+- Avatar URLs must be public HTTPS image URLs (PNG/JPG/WEBP/GIF, up to 8 MB). Discord may rate-limit username/avatar changes.
+- Bot description and motto are stored and shown in BotBlocks; Discord's standard bot API does not expose a general bot bio editor.
 - Stops clients when a user disables or removes a bot.
 
 ## Safety notes
