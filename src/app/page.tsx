@@ -120,13 +120,13 @@ export default function Home() {
         else if (action.kind === 'remove_role') lines.push('    await member.roles.remove(' + value + ');');
         else if (action.kind === 'delete_message') lines.push('    await message.delete();');
         else if (action.kind === 'dm') lines.push('    await message.author.send(' + value + ');');
-        else if (action.kind === 'random_reply') lines.push('    // Losowa odpowiedź z listy: ' + action.value.replaceAll('\\n', ' / '));
+        else if (action.kind === 'random_reply') lines.push('    // Losowa odpowiedź z listy: ' + action.value.replaceAll('\n', ' / '));
         else if (['timeout_member','kick_member','ban_member','clear_messages','pin_message','unpin_message','set_nickname'].includes(action.kind)) lines.push('    // Akcja: ' + blockTitle(action.kind) + ' — sprawdzane są uprawnienia.');
       }
       lines.push('  }');
     }
     lines.push('});');
-    return lines.join('\\n');
+    return lines.join('\n');
   }, [blocks]);
 
   function add(kind: BlockKind) {
