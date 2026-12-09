@@ -35,13 +35,15 @@ function decryptToken(row) {
   ]).toString('utf8');
 }
 
-async function setStatus(id, status, message) {
-  const { data, error } = await supabase.from('bot_credentials').update({
+async function setStatus(id, status, message = null) {
+  const update = {
     runtime_status: status,
-    runtime_message: message,
     last_seen_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
-  }).eq('id', id).select('id').maybeSingle();
+  };
+  if (typeof message === 'string') update.runtime_message = message;
+  const { data, error } = await supabase.from('bot_credentials').update(update)
+    .eq('id', id).select('id').maybeSingle();
   if (error) { console.error('[worker] status update failed:', error.message); return; }
   if (!data) console.error('[worker] status update matched no credential:', id);
 }
@@ -92,26 +94,80 @@ async function syncProfile(entry, project) {
     statusText: String(project.bot_status_text || '').trim().slice(0, 120),
   };
   const fingerprint = createHash('sha256').update(JSON.stringify(profile)).digest('hex');
-  if (entry.profileFingerprint === fingerprint || !entry.client.isReady()) return;
-  if (entry.pendingProfileFingerprint === fingerprint && Date.now() < (entry.profileRetryAt || 0)) return;
-  entry.pendingProfileFingerprint = fingerprint; let failed = false;
+  if (entry.profileFingerprint === fingerprint || !entry.client.isReady()) return null;
+  if (entry.pendingProfileFingerprint === fingerprint && Date.now() < (entry.profileRetryAt || 0)) return null;
+
+  entry.pendingProfileFingerprint = fingerprint;
+  const outcomes = [];
+  let failed = false;
   const user = entry.client.user;
+
   if (profile.name && profile.name !== user.username) {
-    try { await user.setUsername(profile.name); console.log('[worker] Discord username updated:', user.id); }
-    catch (error) { failed = true; console.error('[worker] username sync failed:', error instanceof Error ? error.message : 'unknown error'); }
+    try {
+      await user.setUsername(profile.name);
+      outcomes.push('Nazwa Discord zmieniona');
+      console.log('[worker] Discord username updated:', user.id);
+    } catch (error) {
+      failed = true;
+      outcomes.push('Nie udało się zmienić nazwy Discord');
+      console.error('[worker] username sync failed:', error instanceof Error ? error.message : 'unknown error');
+    }
   }
+
   if (profile.avatar && profile.avatar !== entry.avatarUrl) {
-    try { await user.setAvatar(await downloadAvatar(profile.avatar)); entry.avatarUrl = profile.avatar; console.log('[worker] Discord avatar updated:', user.id); }
-    catch (error) { failed = true; console.error('[worker] avatar sync failed:', error instanceof Error ? error.message : 'unknown error'); }
+    try {
+      await user.setAvatar(await downloadAvatar(profile.avatar));
+      entry.avatarUrl = profile.avatar;
+      outcomes.push('Zdjęcie profilowe zmienione');
+      console.log('[worker] Discord avatar updated:', user.id);
+    } catch (error) {
+      failed = true;
+      outcomes.push('Nie udało się zmienić zdjęcia profilowego');
+      console.error('[worker] avatar sync failed:', error instanceof Error ? error.message : 'unknown error');
+    }
   } else if (!profile.avatar && entry.avatarUrl) {
-    try { await user.setAvatar(null); entry.avatarUrl = ''; }
-    catch (error) { failed = true; console.error('[worker] avatar reset failed:', error instanceof Error ? error.message : 'unknown error'); }
+    try {
+      await user.setAvatar(null);
+      entry.avatarUrl = '';
+      outcomes.push('Zdjęcie profilowe przywrócone');
+    } catch (error) {
+      failed = true;
+      outcomes.push('Nie udało się przywrócić zdjęcia profilowego');
+      console.error('[worker] avatar reset failed:', error instanceof Error ? error.message : 'unknown error');
+    }
   }
-  if (profile.activity) user.setPresence({ activities: [{ name: profile.activity, type: profile.activityType, ...(profile.statusText ? { state: profile.statusText } : {}) }], status: 'online' });
-  else user.setPresence({ activities: [], status: 'online' });
-  if (failed) entry.profileRetryAt = Date.now() + 60000;
-  else { entry.profileFingerprint = fingerprint; entry.pendingProfileFingerprint = null; }
+
+  try {
+    if (profile.activity) {
+      user.setPresence({
+        activities: [{
+          name: profile.activity,
+          type: profile.activityType,
+          ...(profile.statusText ? { state: profile.statusText } : {}),
+        }],
+        status: 'online',
+      });
+      outcomes.push('Aktywność ustawiona');
+    } else {
+      user.setPresence({ activities: [], status: 'online' });
+      outcomes.push('Aktywność wyczyszczona');
+    }
+  } catch (error) {
+    failed = true;
+    outcomes.push('Nie udało się ustawić aktywności');
+    console.error('[worker] presence sync failed:', error instanceof Error ? error.message : 'unknown error');
+  }
+
+  if (failed) {
+    entry.profileRetryAt = Date.now() + 60000;
+    return outcomes.join('. ') + '. Ponowię próbę za minutę.';
+  }
+
+  entry.profileFingerprint = fingerprint;
+  entry.pendingProfileFingerprint = null;
+  entry.profileRetryAt = 0;
   console.log('[worker] profile sync checked:', project.id);
+  return outcomes.length ? outcomes.join('. ') + '.' : 'Profil Discord zsynchronizowany.';
 }
 
 async function startBot(credential, project) {
@@ -121,10 +177,10 @@ async function startBot(credential, project) {
   const current = running.get(credential.id);
   if (current?.fingerprint === fingerprint) {
     current.blocks = blocks;
-    await syncProfile(current, project);
+    const profileMessage = await syncProfile(current, project);
     // Heartbeat: also repairs a stale `starting` status if the ready event was missed.
     if (current.client.isReady()) {
-      await setStatus(credential.id, 'online', `Połączono jako ${current.client.user?.tag ?? credential.bot_username}.`);
+      await setStatus(credential.id, 'online', profileMessage);
     } else {
       await setStatus(credential.id, 'starting', 'Łączenie z Discord…');
     }
@@ -136,14 +192,14 @@ async function startBot(credential, project) {
     intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent],
     partials: [Partials.Channel],
   });
-  const entry = { client, fingerprint, blocks, profileFingerprint: null, pendingProfileFingerprint: null, profileRetryAt: 0, avatarUrl: '' };
+  const entry = { client, fingerprint, blocks, credentialId: credential.id, profileFingerprint: null, pendingProfileFingerprint: null, profileRetryAt: 0, avatarUrl: '' };
   running.set(credential.id, entry);
 
   client.once('clientReady', () => {
     if (running.get(credential.id) !== entry) return;
     console.log(`[worker] online: ${client.user?.tag ?? credential.bot_username} / ${credential.project_id}`);
     void setStatus(credential.id, 'online', `Połączono jako ${client.user?.tag ?? credential.bot_username}.`);
-    void syncProfile(entry, project);
+    void syncProfile(entry, project).then((message) => setStatus(credential.id, 'online', message));
   });
 
   client.on('messageCreate', async (message) => {
