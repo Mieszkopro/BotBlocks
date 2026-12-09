@@ -279,6 +279,6 @@ process.on('SIGINT', () => void shutdown('SIGINT'));
 console.log('[worker] BotBlocks runner starting');
 await reconcile();
 while (!stopping) {
-  await new Promise((resolve) => setTimeout(resolve, 15000));
+  await new Promise((resolve) => setTimeout(resolve, 2000));
   await reconcile();
 }
