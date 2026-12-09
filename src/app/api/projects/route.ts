@@ -1,13 +1,14 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 
-type Block = { id: number; kind: 'trigger' | 'reply'; value: string };
+type BlockKind = 'trigger' | 'reply' | 'condition' | 'channel' | 'delay' | 'reaction' | 'add_role' | 'remove_role' | 'delete_message' | 'dm' | 'random_reply';
+type Block = { id: number; kind: BlockKind; value: string };
 
 function validBlocks(value: unknown): value is Block[] {
   return Array.isArray(value) && value.length <= 200 && value.every((block) =>
     block && typeof block === 'object' &&
     Number.isInteger(block.id) &&
-    (block.kind === 'trigger' || block.kind === 'reply') &&
+    (['trigger', 'reply', 'condition', 'channel', 'delay', 'reaction', 'add_role', 'remove_role', 'delete_message', 'dm', 'random_reply'] as string[]).includes(block.kind) &&
     typeof block.value === 'string' && block.value.length <= 2000
   );
 }
