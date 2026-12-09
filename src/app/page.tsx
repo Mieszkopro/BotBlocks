@@ -147,14 +147,30 @@ export default function Home() {
       const body = await response.json();
       if (!response.ok) throw new Error(body.error || 'Nie udało się zapisać.');
       const saved = body.project as Project;
-      setProjectId(saved.id);
-      setBotDisplayName(saved.bot_display_name ?? '');
-      setBotDescription(saved.bot_description ?? '');
-      setBotActivity(saved.bot_activity ?? '');
-      setBotAvatarUrl(saved.bot_avatar_url ?? '');
-      setBotStatusText(saved.bot_status_text ?? '');
-      setBotActivityType(saved.bot_activity_type ?? 'Playing');
-      setProjects(current => [saved, ...current.filter(item => item.id !== saved.id)]);
+      const profileResponse = await fetch('/api/projects/profile', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          projectId: saved.id,
+          bot_display_name: botDisplayName,
+          bot_description: botDescription,
+          bot_activity: botActivity,
+          bot_avatar_url: botAvatarUrl,
+          bot_status_text: botStatusText,
+          bot_activity_type: botActivityType,
+        }),
+      });
+      const profileBody = await profileResponse.json();
+      if (!profileResponse.ok) throw new Error(profileBody.error || 'Projekt zapisano, ale nie udało się zapisać ustawień profilu.');
+      const savedProject = { ...saved, ...profileBody.profile } as Project;
+      setProjectId(savedProject.id);
+      setBotDisplayName(savedProject.bot_display_name ?? '');
+      setBotDescription(savedProject.bot_description ?? '');
+      setBotActivity(savedProject.bot_activity ?? '');
+      setBotAvatarUrl(savedProject.bot_avatar_url ?? '');
+      setBotStatusText(savedProject.bot_status_text ?? '');
+      setBotActivityType(savedProject.bot_activity_type ?? 'Playing');
+      setProjects(current => [savedProject, ...current.filter(item => item.id !== savedProject.id)]);
       setNotice('Projekt i ustawienia zapisane. Profil bota zsynchronizuje się, gdy worker będzie online.');
     } catch (error) { setNotice(error instanceof Error ? error.message : 'Błąd zapisu.'); }
     finally { setBusy(false); }
