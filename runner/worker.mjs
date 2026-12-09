@@ -1,6 +1,8 @@
-import { createDecipheriv } from 'node:crypto';
+import { createDecipheriv, createHash } from 'node:crypto';
+import { lookup } from 'node:dns/promises';
+import { isIP } from 'node:net';
 import { createClient } from '@supabase/supabase-js';
-import { Client, GatewayIntentBits, Partials } from 'discord.js';
+import { ActivityType, Client, GatewayIntentBits, Partials } from 'discord.js';
 import { executeCommand } from './blocks.mjs';
 
 const supabaseUrl = process.env.SUPABASE_URL;
@@ -16,6 +18,7 @@ const supabase = createClient(supabaseUrl, serviceKey, {
   auth: { autoRefreshToken: false, persistSession: false },
 });
 const running = new Map();
+const activityTypes = { Playing: ActivityType.Playing, Watching: ActivityType.Watching, Listening: ActivityType.Listening, Competing: ActivityType.Competing };
 let polling = false;
 let stopping = false;
 
@@ -52,12 +55,73 @@ async function stopBot(id) {
   await setStatus(id, 'stopped', 'Bot zatrzymany.');
 }
 
-async function startBot(credential, blocks) {
+
+function isPrivateAddress(address) {
+  if (address.toLowerCase().startsWith('::ffff:')) return isPrivateAddress(address.slice(7));
+  if (address.includes(':')) { const value = address.toLowerCase(); return !(value.startsWith('2') || value.startsWith('3')); }
+  const parts = address.split('.').map(Number);
+  return parts.length !== 4 || parts[0] === 10 || parts[0] === 127 || parts[0] === 0 ||
+    (parts[0] === 169 && parts[1] === 254) || (parts[0] === 172 && parts[1] >= 16 && parts[1] <= 31) ||
+    (parts[0] === 192 && parts[1] === 168) || parts[0] >= 224;
+}
+async function downloadAvatar(urlValue) {
+  const url = new URL(urlValue);
+  if (url.protocol !== 'https:' || url.username || url.password || (url.port && url.port !== '443')) throw new Error('Awatar wymaga publicznego adresu HTTPS.');
+  const hostname = url.hostname.toLowerCase();
+  if (hostname === 'localhost' || hostname.endsWith('.localhost') || hostname.endsWith('.local')) throw new Error('Niedozwolony host awatara.');
+  if (isIP(hostname) && isPrivateAddress(hostname)) throw new Error('Niedozwolony adres awatara.');
+  const resolved = await lookup(hostname, { all: true, verbatim: true });
+  if (!resolved.length || resolved.some((item) => isPrivateAddress(item.address))) throw new Error('Adres awatara musi wskazywać publiczny serwer.');
+  const response = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(10000), headers: { Accept: 'image/png,image/jpeg,image/webp,image/gif' } });
+  if (!response.ok) throw new Error('Nie udało się pobrać zdjęcia profilowego.');
+  const type = (response.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+  if (!['image/png','image/jpeg','image/webp','image/gif'].includes(type)) throw new Error('Zdjęcie musi być plikiem PNG, JPG, WEBP lub GIF.');
+  const maxBytes = 8 * 1024 * 1024;
+  if (Number(response.headers.get('content-length') || 0) > maxBytes || !response.body) throw new Error('Zdjęcie jest za duże lub nie można go odczytać.');
+  const reader = response.body.getReader(), chunks = []; let total = 0;
+  while (true) { const { done, value } = await reader.read(); if (done) break; total += value.byteLength; if (total > maxBytes) { await reader.cancel(); throw new Error('Zdjęcie profilowe może mieć maksymalnie 8 MB.'); } chunks.push(Buffer.from(value)); }
+  if (!total) throw new Error('Zdjęcie profilowe jest puste.');
+  return Buffer.concat(chunks, total);
+}
+async function syncProfile(entry, project) {
+  const profile = {
+    name: String(project.bot_display_name || '').trim().slice(0, 32),
+    avatar: String(project.bot_avatar_url || '').trim(),
+    activity: String(project.bot_activity || '').trim().slice(0, 100),
+    activityType: activityTypes[project.bot_activity_type] ?? ActivityType.Playing,
+    statusText: String(project.bot_status_text || '').trim().slice(0, 120),
+  };
+  const fingerprint = createHash('sha256').update(JSON.stringify(profile)).digest('hex');
+  if (entry.profileFingerprint === fingerprint || !entry.client.isReady()) return;
+  if (entry.pendingProfileFingerprint === fingerprint && Date.now() < (entry.profileRetryAt || 0)) return;
+  entry.pendingProfileFingerprint = fingerprint; let failed = false;
+  const user = entry.client.user;
+  if (profile.name && profile.name !== user.username) {
+    try { await user.setUsername(profile.name); console.log('[worker] Discord username updated:', user.id); }
+    catch (error) { failed = true; console.error('[worker] username sync failed:', error instanceof Error ? error.message : 'unknown error'); }
+  }
+  if (profile.avatar && profile.avatar !== entry.avatarUrl) {
+    try { await user.setAvatar(await downloadAvatar(profile.avatar)); entry.avatarUrl = profile.avatar; console.log('[worker] Discord avatar updated:', user.id); }
+    catch (error) { failed = true; console.error('[worker] avatar sync failed:', error instanceof Error ? error.message : 'unknown error'); }
+  } else if (!profile.avatar && entry.avatarUrl) {
+    try { await user.setAvatar(null); entry.avatarUrl = ''; }
+    catch (error) { failed = true; console.error('[worker] avatar reset failed:', error instanceof Error ? error.message : 'unknown error'); }
+  }
+  if (profile.activity) user.setPresence({ activities: [{ name: profile.activity, type: profile.activityType, ...(profile.statusText ? { state: profile.statusText } : {}) }], status: 'online' });
+  else user.setPresence({ activities: [], status: 'online' });
+  if (failed) entry.profileRetryAt = Date.now() + 60000;
+  else { entry.profileFingerprint = fingerprint; entry.pendingProfileFingerprint = null; }
+  console.log('[worker] profile sync checked:', project.id);
+}
+
+async function startBot(credential, project) {
+  const blocks = project.blocks;
   const token = decryptToken(credential);
   const fingerprint = [credential.token_ciphertext, credential.token_iv, credential.token_auth_tag].join('.');
   const current = running.get(credential.id);
   if (current?.fingerprint === fingerprint) {
     current.blocks = blocks;
+    await syncProfile(current, project);
     // Heartbeat: also repairs a stale `starting` status if the ready event was missed.
     if (current.client.isReady()) {
       await setStatus(credential.id, 'online', `Połączono jako ${current.client.user?.tag ?? credential.bot_username}.`);
@@ -72,13 +136,14 @@ async function startBot(credential, blocks) {
     intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent],
     partials: [Partials.Channel],
   });
-  const entry = { client, fingerprint, blocks };
+  const entry = { client, fingerprint, blocks, profileFingerprint: null, pendingProfileFingerprint: null, profileRetryAt: 0, avatarUrl: '' };
   running.set(credential.id, entry);
 
   client.once('clientReady', () => {
     if (running.get(credential.id) !== entry) return;
     console.log(`[worker] online: ${client.user?.tag ?? credential.bot_username} / ${credential.project_id}`);
     void setStatus(credential.id, 'online', `Połączono jako ${client.user?.tag ?? credential.bot_username}.`);
+    void syncProfile(entry, project);
   });
 
   client.on('messageCreate', async (message) => {
@@ -125,12 +190,12 @@ async function reconcile() {
     for (const credential of credentials ?? []) {
       try {
         const { data: project, error: projectError } = await supabase.from('bot_projects')
-          .select('blocks').eq('id', credential.project_id).maybeSingle();
+          .select('blocks,bot_display_name,bot_description,bot_activity,bot_avatar_url,bot_status_text,bot_activity_type').eq('id', credential.project_id).maybeSingle();
         if (projectError || !project) {
           await setStatus(credential.id, 'error', 'Nie znaleziono projektu bota.');
           continue;
         }
-        await startBot(credential, project.blocks);
+        await startBot(credential, project);
       } catch {
         await setStatus(credential.id, 'error', 'Nie udało się odszyfrować tokenu. Sprawdź BOT_TOKEN_ENCRYPTION_KEY w runnerze.');
         console.error('[worker] failed to prepare bot:', credential.project_id);
