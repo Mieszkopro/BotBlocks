@@ -176,7 +176,7 @@ function ticketText(value, interaction) {
 
 
 function decodeXml(value) {
-  return String(value ?? '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#(\\d+);/g, (_, code) => String.fromCodePoint(Number(code))).replace(/&#x([\\da-f]+);/gi, (_, code) => String.fromCodePoint(parseInt(code, 16)));
+  return String(value ?? '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code))).replace(/&#x([\da-f]+);/gi, (_, code) => String.fromCodePoint(parseInt(code, 16)));
 }
 
 async function syncYouTubeNotifications(entry) {
@@ -188,7 +188,7 @@ async function syncYouTubeNotifications(entry) {
     const [channelIdRaw, discordChannelIdRaw] = block.value.split('|');
     const channelId = String(channelIdRaw ?? '').trim();
     const discordChannelId = String(discordChannelIdRaw ?? '').trim();
-    if (!/^UC[\\w-]{22}$/.test(channelId) || !/^\\d{17,20}$/.test(discordChannelId)) continue;
+    if (!/^UC[\w-]{22}$/.test(channelId) || !/^\d{17,20}$/.test(discordChannelId)) continue;
     try {
       const response = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${encodeURIComponent(channelId)}`, {
         headers: { 'user-agent': 'BotBlocks/1.0 (+https://botblocks-six.vercel.app)' },
@@ -196,13 +196,13 @@ async function syncYouTubeNotifications(entry) {
       });
       if (!response.ok) throw new Error(`YouTube RSS returned HTTP ${response.status}`);
       const xml = await response.text();
-      const entryMatch = xml.match(/<entry>([\\s\\S]*?)<\\/entry>/);
+      const entryMatch = xml.match(/<entry>([\s\S]*?)<\/entry>/);
       if (!entryMatch) continue;
       const item = entryMatch[1];
-      const videoId = item.match(/<yt:videoId>([\\s\\S]*?)<\\/yt:videoId>/)?.[1]?.trim();
-      const title = decodeXml(item.match(/<title>([\\s\\S]*?)<\\/title>/)?.[1]?.trim());
-      const author = decodeXml(item.match(/<name>([\\s\\S]*?)<\\/name>/)?.[1]?.trim());
-      const published = item.match(/<published>([\\s\\S]*?)<\\/published>/)?.[1]?.trim();
+      const videoId = item.match(/<yt:videoId>([\s\S]*?)<\/yt:videoId>/)?.[1]?.trim();
+      const title = decodeXml(item.match(/<title>([\s\S]*?)<\/title>/)?.[1]?.trim());
+      const author = decodeXml(item.match(/<name>([\s\S]*?)<\/name>/)?.[1]?.trim());
+      const published = item.match(/<published>([\s\S]*?)<\/published>/)?.[1]?.trim();
       if (!videoId) continue;
       const previous = entry.youtubeLastVideoIds.get(block.id);
       if (!previous || previous.channelId !== channelId) {
