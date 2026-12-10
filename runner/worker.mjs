@@ -402,7 +402,8 @@ async function startBot(credential, project) {
   const current = running.get(credential.id);
   if (current?.fingerprint === fingerprint) {
     current.blocks = blocks;
-    current.ticketConfig = project.ticket_config ?? {};\n    current.readyFeatures = project.ticket_config?.readyFeatures ?? {};
+    current.ticketConfig = project.ticket_config ?? {};
+    current.readyFeatures = project.ticket_config?.readyFeatures ?? {};
     const profileMessage = await syncProfile(current, project);
     // Heartbeat: also repairs a stale `starting` status if the ready event was missed.
     if (current.client.isReady()) {
@@ -431,7 +432,8 @@ async function startBot(credential, project) {
     void syncProfile(entry, project).then((message) => setStatus(credential.id, 'online', message));
     void syncTicketGuildDirectory(entry, project).catch((error) => console.error('[worker] directory sync failed:', error instanceof Error ? error.message : 'unknown error'));
     void syncTicketPanel(entry, project).catch((error) => console.error('[worker] ticket panel sync failed:', error instanceof Error ? error.message : 'unknown error'));
-    void syncReadyFeatureSettings(entry).catch((error) => console.error('[worker] ready feature sync failed:', error instanceof Error ? error.message : 'unknown error'));\n    void syncYouTubeNotifications(entry).catch((error) => console.error('[worker] YouTube sync failed:', error instanceof Error ? error.message : 'unknown error'));
+    void syncReadyFeatureSettings(entry).catch((error) => console.error('[worker] ready feature sync failed:', error instanceof Error ? error.message : 'unknown error'));
+    void syncYouTubeNotifications(entry).catch((error) => console.error('[worker] YouTube sync failed:', error instanceof Error ? error.message : 'unknown error'));
   });
 
   client.on('interactionCreate', async (interaction) => {
