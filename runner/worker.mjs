@@ -183,11 +183,11 @@ async function syncYouTubeNotifications(entry) {
   if (!entry.client.isReady() || Date.now() < (entry.youtubeNextPollAt || 0)) return;
   entry.youtubeNextPollAt = Date.now() + 5 * 60 * 1000;
   entry.youtubeLastVideoIds ??= new Map();
-  const automations = (Array.isArray(entry.blocks) ? entry.blocks : []).filter((block) => block?.kind === 'youtube_new_video' && typeof block.value === 'string');
+  const automation = entry.readyFeatures?.youtube ?? {};
+  const automations = automation.enabled && automation.guildId && automation.channelId && automation.youtubeChannelId ? [automation] : [];
   for (const block of automations) {
-    const [channelIdRaw, discordChannelIdRaw] = block.value.split('|');
-    const channelId = String(channelIdRaw ?? '').trim();
-    const discordChannelId = String(discordChannelIdRaw ?? '').trim();
+    const channelId = String(block.youtubeChannelId ?? '').trim();
+    const discordChannelId = String(block.channelId ?? '').trim();
     if (!/^UC[\w-]{22}$/.test(channelId) || !/^\d{17,20}$/.test(discordChannelId)) continue;
     try {
       const response = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${encodeURIComponent(channelId)}`, {
@@ -204,7 +204,7 @@ async function syncYouTubeNotifications(entry) {
       const author = decodeXml(item.match(/<name>([\s\S]*?)<\/name>/)?.[1]?.trim());
       const published = item.match(/<published>([\s\S]*?)<\/published>/)?.[1]?.trim();
       if (!videoId) continue;
-      const previous = entry.youtubeLastVideoIds.get(block.id);
+      const previous = entry.youtubeLastVideoIds.get('ready-youtube');
       if (!previous || previous.channelId !== channelId) {
         entry.youtubeLastVideoIds.set(block.id, { channelId, videoId });
         continue;
@@ -224,6 +224,30 @@ async function syncYouTubeNotifications(entry) {
       console.log('[worker] YouTube upload announced:', block.id, videoId);
     } catch (error) {
       console.error('[worker] YouTube notification failed:', error instanceof Error ? error.message : 'unknown error');
+    }
+  }
+}
+
+async function syncReadyFeatureSettings(entry) {
+  if (!entry.client.isReady()) return;
+  const config = entry.readyFeatures ?? {};
+  const actions = [
+    { key: 'slowmode', enabled: config.slowmode?.enabled, guildId: config.slowmode?.guildId, channelId: config.slowmode?.channelId, apply: async (channel) => channel.setRateLimitPerUser(Math.max(0, Math.min(21600, Number(config.slowmode.seconds) || 0)), 'BotBlocks ready feature') },
+    { key: 'topic', enabled: config.topic?.enabled, guildId: config.topic?.guildId, channelId: config.topic?.channelId, apply: async (channel) => channel.setTopic(String(config.topic.topic || '').slice(0, 1024) || null, 'BotBlocks ready feature') },
+  ];
+  for (const action of actions) {
+    if (!action.enabled || !action.guildId || !action.channelId) continue;
+    const fingerprint = createHash('sha256').update(JSON.stringify(config[action.key])).digest('hex');
+    if (entry.readyFeatureFingerprints?.[action.key] === fingerprint) continue;
+    try {
+      const channel = await entry.client.channels.fetch(action.channelId).catch(() => null);
+      if (!channel?.isTextBased?.() || channel.guildId !== action.guildId || typeof channel.setRateLimitPerUser !== 'function' && action.key === 'slowmode' || typeof channel.setTopic !== 'function' && action.key === 'topic') continue;
+      await action.apply(channel);
+      entry.readyFeatureFingerprints ??= {};
+      entry.readyFeatureFingerprints[action.key] = fingerprint;
+      console.log('[worker] ready feature applied:', action.key, action.channelId);
+    } catch (error) {
+      console.error('[worker] ready feature failed:', action.key, error instanceof Error ? error.message : 'unknown error');
     }
   }
 }
@@ -374,7 +398,7 @@ async function startBot(credential, project) {
   const current = running.get(credential.id);
   if (current?.fingerprint === fingerprint) {
     current.blocks = blocks;
-    current.ticketConfig = project.ticket_config ?? {};
+    current.ticketConfig = project.ticket_config ?? {};\n    current.readyFeatures = project.ticket_config?.readyFeatures ?? {};
     const profileMessage = await syncProfile(current, project);
     // Heartbeat: also repairs a stale `starting` status if the ready event was missed.
     if (current.client.isReady()) {
@@ -393,7 +417,7 @@ async function startBot(credential, project) {
     intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent],
     partials: [Partials.Channel],
   });
-  const entry = { client, fingerprint, blocks, ticketConfig: project.ticket_config ?? {}, ticketPanelFingerprint: null, ticketDirectoryFingerprint: null, youtubeLastVideoIds: new Map(), youtubeNextPollAt: 0, credentialId: credential.id, profileFingerprint: null, pendingProfileFingerprint: null, profileRetryAt: 0, avatarUrl: '' };
+  const entry = { client, fingerprint, blocks, ticketConfig: project.ticket_config ?? {}, readyFeatures: project.ticket_config?.readyFeatures ?? {}, readyFeatureFingerprints: {}, ticketPanelFingerprint: null, ticketDirectoryFingerprint: null, youtubeLastVideoIds: new Map(), youtubeNextPollAt: 0, credentialId: credential.id, profileFingerprint: null, pendingProfileFingerprint: null, profileRetryAt: 0, avatarUrl: '' };
   running.set(credential.id, entry);
 
   client.once('clientReady', () => {
@@ -403,7 +427,7 @@ async function startBot(credential, project) {
     void syncProfile(entry, project).then((message) => setStatus(credential.id, 'online', message));
     void syncTicketGuildDirectory(entry, project).catch((error) => console.error('[worker] directory sync failed:', error instanceof Error ? error.message : 'unknown error'));
     void syncTicketPanel(entry, project).catch((error) => console.error('[worker] ticket panel sync failed:', error instanceof Error ? error.message : 'unknown error'));
-    void syncYouTubeNotifications(entry).catch((error) => console.error('[worker] YouTube sync failed:', error instanceof Error ? error.message : 'unknown error'));
+    void syncReadyFeatureSettings(entry).catch((error) => console.error('[worker] ready feature sync failed:', error instanceof Error ? error.message : 'unknown error'));\n    void syncYouTubeNotifications(entry).catch((error) => console.error('[worker] YouTube sync failed:', error instanceof Error ? error.message : 'unknown error'));
   });
 
   client.on('interactionCreate', async (interaction) => {
@@ -460,7 +484,7 @@ async function reconcile() {
           await setStatus(credential.id, 'error', 'Nie znaleziono projektu bota.');
           continue;
         }
-        await startBot(credential, project);
+        const active = running.get(credential.id);\n        if (active) { active.readyFeatures = project.ticket_config?.readyFeatures ?? {}; void syncReadyFeatureSettings(active); }\n        await startBot(credential, project);
       } catch {
         await setStatus(credential.id, 'error', 'Nie udało się odszyfrować tokenu. Sprawdź BOT_TOKEN_ENCRYPTION_KEY w runnerze.');
         console.error('[worker] failed to prepare bot:', credential.project_id);
