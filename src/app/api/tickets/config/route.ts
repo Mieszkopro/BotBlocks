@@ -51,7 +51,10 @@ export async function PUT(request: Request) {
   let body: any;
   try { body = await request.json(); } catch { return NextResponse.json({ error: 'Nieprawidłowe dane.' }, { status: 400 }); }
   if (!body || typeof body.projectId !== 'string' || !validConfig(body.config)) return NextResponse.json({ error: 'Sprawdź ustawienia systemu ticketów.' }, { status: 400 });
-  const config = { ...defaults, ...body.config };
+  const { data: current, error: readError } = await supabase.from('bot_projects').select('ticket_config').eq('id', body.projectId).eq('user_id', user.id).maybeSingle();
+  if (readError) return NextResponse.json({ error: 'Nie udało się odczytać projektu.' }, { status: 500 });
+  if (!current) return NextResponse.json({ error: 'Nie znaleziono projektu.' }, { status: 404 });
+  const config = { ...defaults, ...body.config, ...(current.ticket_config?.readyFeatures ? { readyFeatures: current.ticket_config.readyFeatures } : {}) };
   const { data, error } = await supabase.from('bot_projects').update({ ticket_config: config, updated_at: new Date().toISOString() })
     .eq('id', body.projectId).eq('user_id', user.id).select('ticket_config').maybeSingle();
   if (error) return NextResponse.json({ error: 'Nie udało się zapisać ustawień ticketów.' }, { status: 500 });
