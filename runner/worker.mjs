@@ -490,7 +490,8 @@ async function reconcile() {
           await setStatus(credential.id, 'error', 'Nie znaleziono projektu bota.');
           continue;
         }
-        const active = running.get(credential.id);\n        if (active) { active.readyFeatures = project.ticket_config?.readyFeatures ?? {}; void syncReadyFeatureSettings(active); }\n        await startBot(credential, project);
+        const active = running.get(credential.id);
+        if (active) { active.readyFeatures = project.ticket_config?.readyFeatures ?? {}; void syncReadyFeatureSettings(active); }\n        await startBot(credential, project);
       } catch {
         await setStatus(credential.id, 'error', 'Nie udało się odszyfrować tokenu. Sprawdź BOT_TOKEN_ENCRYPTION_KEY w runnerze.');
         console.error('[worker] failed to prepare bot:', credential.project_id);
