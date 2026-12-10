@@ -2,7 +2,7 @@ const SUPPORTED_BLOCKS = new Set([
   'trigger','reply','condition','channel','delay','reaction','add_role','remove_role',
   'delete_message','dm','random_reply','timeout_member','kick_member','ban_member',
   'clear_messages','pin_message','unpin_message','set_nickname','mention_user',
-  'create_thread','lock_channel','unlock_channel','send_embed','server_info',
+  'create_thread','lock_channel','unlock_channel','send_embed','server_info','youtube_new_video',
 ]);
 
 export function normalizeBlocks(blocks) {
