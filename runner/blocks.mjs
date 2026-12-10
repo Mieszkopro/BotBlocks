@@ -96,7 +96,7 @@ function logDiscordFailure(action) {
 async function resolveChannel(guild, value) {
   const raw = value.trim().replace(/^#/, '');
   if (!raw) return null;
-  const byId = await guild.channels.fetch(raw).catch(logDiscordFailure('Discord API action'));
+  const byId = await guild.channels.fetch(raw).catch(() => null);
   if (byId?.isTextBased()) return byId;
   return guild.channels.cache.find((channel) => channel.name === raw && channel.isTextBased()) ?? null;
 }
@@ -104,7 +104,7 @@ async function resolveChannel(guild, value) {
 async function resolveRole(guild, value) {
   const raw = value.trim().replace(/^@/, '');
   if (!raw) return null;
-  const byId = await guild.roles.fetch(raw).catch(logDiscordFailure('Discord API action'));
+  const byId = await guild.roles.fetch(raw).catch(() => null);
   return byId ?? guild.roles.cache.find((role) => role.name === raw) ?? null;
 }
 
