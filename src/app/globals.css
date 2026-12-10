@@ -1,194 +1,403 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
-:root{--bg:#0b1020;--panel:#111a2e;--line:#25314b;--muted:#8794ad;--text:#eef3ff;--cyan:#62e6d2;--purple:#9d8cff}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#1d2b4c 0,transparent 55%),var(--bg);color:var(--text);font-family:Manrope,system-ui,sans-serif}.shell{max-width:1440px;margin:auto;padding:0 38px}.topbar{height:76px;border-bottom:1px solid #202b42;display:flex;align-items:center;justify-content:space-between}.brand{display:flex;align-items:center;gap:11px;font-size:21px;font-weight:800;letter-spacing:-.8px}.brandmark{width:36px;height:36px;display:grid;place-items:center;background:#1a3342;color:var(--cyan);border:1px solid #315d64;border-radius:11px}.accent{color:var(--cyan)}.topmeta{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:12px}.status-dot{width:7px;height:7px;background:#f3bd62;border-radius:50%;margin-right:3px}.save,.run{border:0;border-radius:9px;background:var(--cyan);color:#071b20;font-weight:800;padding:10px 15px;display:flex;gap:8px;align-items:center;cursor:pointer;margin-left:16px}.hero{padding:42px 0 34px;display:flex;align-items:center;justify-content:space-between}.eyebrow,.panel-kicker,.side-title,.canvas-hint{font:11px 'DM Mono',monospace;letter-spacing:1.6px;color:var(--cyan)}h1{font-size:clamp(34px,4vw,54px);line-height:1.08;letter-spacing:-2.7px;margin:15px 0 12px}h1 span{color:var(--cyan)}.hero p{color:#9ba8bf;margin:0;font-size:14px}.hero-icon{width:150px;height:120px;border:1px solid #30445e;border-radius:22px;background:linear-gradient(145deg,#172b43,#101a2d);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--cyan)}.hero-icon span{font:9px 'DM Mono';letter-spacing:1px;color:#8da5b5}.workspace{display:grid;grid-template-columns:230px minmax(400px,1fr) 245px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#0e1729;min-height:470px;box-shadow:0 20px 70px #0003}.sidebar,.properties{padding:22px 17px;background:#101a2d}.sidebar{border-right:1px solid var(--line)}.properties{border-left:1px solid var(--line)}.side-title{color:#8393ae;font-size:10px;margin-bottom:20px}.block-add{width:100%;display:flex;align-items:center;gap:10px;text-align:left;border:1px solid #34445e;border-radius:10px;padding:12px;background:#17243a;color:white;margin-bottom:10px;cursor:pointer}.block-add span:nth-child(2){flex:1}.block-add b{font-size:12px;display:block}.block-add small{font-size:10px;color:#9aa8be;display:block;margin-top:3px}.block-symbol{font-size:18px;color:var(--cyan)}.reply .block-symbol{color:#b4a5ff}.sidebar-note,.empty{font-size:11px;color:#7e8ba4;line-height:1.6;margin-top:22px}.editor{min-width:0;display:flex;flex-direction:column}.panel-head{padding:20px 22px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}.panel-head h2{font-size:16px;margin:5px 0 0}.panel-kicker{font-size:9px}.tabs{display:flex;background:#0a1221;padding:3px;border-radius:8px}.tabs button{display:flex;gap:6px;align-items:center;border:0;background:transparent;color:#8998b0;padding:8px 10px;border-radius:6px;font-size:11px;cursor:pointer}.tabs button.active{background:#26334d;color:white}.canvas{flex:1;min-height:330px;padding:20px;background-image:radial-gradient(#34415a 1px,transparent 1px);background-size:18px 18px}.canvas-hint{font-size:9px;color:#677895}.stack{margin:42px auto;max-width:380px;display:flex;flex-direction:column;align-items:flex-start}.logic-block{position:relative;min-width:260px;max-width:100%;text-align:left;border:1px solid #3c9b9b;border-radius:9px 14px 14px 14px;padding:13px 17px 15px;background:#174b52;color:white;cursor:pointer;box-shadow:0 6px 15px #0003}.logic-block.reply{margin-left:27px;margin-top:0;background:#40396e;border-color:#8574db;border-radius:5px 5px 13px 13px}.logic-block.chosen{outline:2px solid var(--cyan);outline-offset:3px}.logic-block strong{display:block;font-size:14px;margin-top:7px}.block-label{font:9px 'DM Mono';letter-spacing:1px;color:#a8e9df}.reply .block-label{color:#c7bcff}.connector{position:absolute;width:18px;height:12px;bottom:-12px;left:25px;background:#174b52;border-left:1px solid #3c9b9b;border-right:1px solid #3c9b9b}.panel-foot{border-top:1px solid var(--line);padding:12px 20px;display:flex;justify-content:space-between;align-items:center;color:#8391a9;font-size:10px}.run{margin:0;padding:9px 13px;font-size:11px}.properties label{display:block;color:#9ba8bf;font-size:10px;margin:18px 0 7px}.property-type{font-size:12px;color:#dce7f8;background:#1a2941;border-radius:7px;padding:10px}.properties input{width:100%;background:#0b1425;border:1px solid #34435d;border-radius:7px;padding:11px;color:white;font:12px Manrope;outline:none}.properties input:focus{border-color:var(--cyan)}.delete{display:flex;align-items:center;gap:7px;background:transparent;border:1px solid #653d4a;color:#e89ba8;border-radius:7px;padding:9px 10px;font-size:10px;margin-top:17px;cursor:pointer}.secure{margin-top:42px;padding:13px;border:1px solid #2d4d52;border-radius:9px;background:#13272e}.secure span{font-size:16px}.secure b{font-size:11px;display:block;margin-top:7px;color:#b5eee5}.secure p{font-size:10px;line-height:1.6;color:#91aaa9;margin-bottom:0}footer{padding:20px 2px;color:#66758e;font:9px 'DM Mono';letter-spacing:1px}footer span{color:var(--cyan);padding:0 5px}.foot-right{float:right;color:#66758e}@media(max-width:900px){.shell{padding:0 16px}.workspace{grid-template-columns:190px minmax(0,1fr)}.properties{grid-column:1/-1;border-left:0;border-top:1px solid var(--line)}.hero-icon{display:none}}@media(max-width:560px){.workspace{grid-template-columns:1fr}.sidebar{border-right:0;border-bottom:1px solid var(--line)}.properties{grid-column:auto}.hero{padding:30px 0}.topmeta{font-size:0}.save{font-size:11px}.panel-head{align-items:flex-start;gap:10px;flex-direction:column}.shell{padding:0 12px}}
+'use client';
+import { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
+import { Bot, Blocks, Code2, Play, Plus, Save, Trash2, Zap, LogOut, FolderOpen, Settings, Ticket } from 'lucide-react';
+import { createClient } from '@/lib/supabase/client';
+import TicketStudio from '@/components/ticket-studio';
+import ReadyFeaturesStudio from '@/components/ready-features-studio';
+import AdminStudio from '@/components/admin-studio';
+
+type BlockKind = 'trigger' | 'reply' | 'condition' | 'channel' | 'delay' | 'reaction' | 'add_role' | 'remove_role' | 'delete_message' | 'dm' | 'random_reply' | 'timeout_member' | 'kick_member' | 'ban_member' | 'clear_messages' | 'pin_message' | 'unpin_message' | 'set_nickname' | 'mention_user' | 'create_thread' | 'lock_channel' | 'unlock_channel' | 'send_embed' | 'server_info';
+type Block = { id: number; kind: BlockKind; value: string; x?: number; y?: number; nextId?: number | null; nextTrueId?: number | null; nextFalseId?: number | null };
+const blockOptions: { kind: BlockKind; title: string; hint: string; initial: string; category: string }[] = [{"kind":"trigger","title":"Zdarzenie: komenda","hint":"Uruchamia układ, gdy ktoś wpisze komendę","initial":"!pomoc","category":"Start"},{"kind":"reply","title":"Wyślij wiadomość","hint":"Wysyła wiadomość na kanale","initial":"Cześć {user}!","category":"Wiadomości"},{"kind":"random_reply","title":"Losowa odpowiedź","hint":"Wybiera losową odpowiedź z osobnych linii","initial":"Hej!\nCześć!\nSiema!","category":"Wiadomości"},{"kind":"dm","title":"Wyślij DM","hint":"Wysyła prywatną wiadomość autorowi komendy","initial":"Witaj {username}!","category":"Wiadomości"},{"kind":"condition","title":"Warunek","hint":"Kontynuuje tylko wtedy, gdy warunek jest spełniony","initial":"contains:hej","category":"Logika"},{"kind":"delay","title":"Odczekaj","hint":"Wstrzymuje działanie na określoną liczbę sekund","initial":"2","category":"Logika"},{"kind":"channel","title":"Ustaw kanał","hint":"Ustawia kanał dla kolejnych wiadomości","initial":"ogólny","category":"Kanały"},{"kind":"reaction","title":"Dodaj reakcję","hint":"Dodaje emoji do wiadomości z komendą","initial":"👍","category":"Wiadomości"},{"kind":"add_role","title":"Nadaj rolę","hint":"Nadaje rolę osobie, która użyła komendy","initial":"VIP","category":"Role"},{"kind":"remove_role","title":"Odbierz rolę","hint":"Odbiera rolę osobie, która użyła komendy","initial":"VIP","category":"Role"},{"kind":"delete_message","title":"Usuń komendę","hint":"Usuwa wiadomość, którą wpisano jako komendę","initial":"Usuń","category":"Moderacja"},{"kind":"clear_messages","title":"Wyczyść kanał","hint":"Usuwa określoną liczbę ostatnich wiadomości","initial":"10","category":"Moderacja"},{"kind":"timeout_member","title":"Nałóż timeout","hint":"Wycisza oznaczoną osobę (czas w minutach)","initial":"10","category":"Moderacja"},{"kind":"kick_member","title":"Wyrzuć użytkownika","hint":"Wyrzuca oznaczoną osobę z serwera","initial":"Naruszenie regulaminu","category":"Moderacja"},{"kind":"ban_member","title":"Zbanuj użytkownika","hint":"Banuje oznaczoną osobę","initial":"Naruszenie regulaminu","category":"Moderacja"},{"kind":"set_nickname","title":"Zmień pseudonim","hint":"Zmienia pseudonim oznaczonej osoby","initial":"Nowy pseudonim","category":"Użytkownicy"},{"kind":"pin_message","title":"Przypnij komendę","hint":"Przypina wiadomość, w której użyto komendy","initial":"Przypnij","category":"Moderacja"},{"kind":"unpin_message","title":"Odepnij komendę","hint":"Odpina wiadomość, w której użyto komendy","initial":"Odepnij","category":"Moderacja"},{"kind":"mention_user","title":"Oznacz autora","hint":"Wysyła wzmiankę o osobie, która użyła komendy","initial":"Cześć {user}!","category":"Wiadomości"},{"kind":"send_embed","title":"Wyślij estetyczną kartę","hint":"Wysyła tytuł i opis w formie karty","initial":"Witaj! | To jest opis wiadomości.","category":"Wiadomości"},{"kind":"create_thread","title":"Utwórz wątek","hint":"Tworzy wątek przy wiadomości z komendą","initial":"Dyskusja","category":"Kanały"},{"kind":"lock_channel","title":"Zablokuj kanał","hint":"Odbiera @everyone możliwość pisania","initial":"","category":"Moderacja"},{"kind":"unlock_channel","title":"Odblokuj kanał","hint":"Przywraca możliwość pisania","initial":"","category":"Moderacja"},{"kind":"server_info","title":"Informacje o serwerze","hint":"Wysyła nazwę serwera i liczbę członków","initial":"📊 Informacje o serwerze","category":"Wiadomości"}];
+const blockCategories = ['Start', 'Wiadomości', 'Logika', 'Kanały', 'Role', 'Moderacja', 'Użytkownicy'];
+const blockTitle = (kind: BlockKind) => blockOptions.find((item) => item.kind === kind)?.title ?? kind;
+type Project = { id: string; name: string; blocks: Block[]; updated_at: string; ticket_config?: Record<string, any>; ticket_discord_cache?: any; bot_credential?: { project_id: string; bot_username: string | null; enabled: boolean; runtime_status: 'stopped'|'starting'|'online'|'error'; runtime_message: string | null } | null; bot_display_name?: string | null; bot_description?: string | null; bot_activity?: string | null; bot_avatar_url?: string | null; bot_status_text?: string | null; bot_activity_type?: string | null };
+type BotCredential = { project_id: string; bot_username: string | null; enabled: boolean; runtime_status: 'stopped'|'starting'|'online'|'error'; runtime_message: string | null; last_seen_at: string | null };
+const initial: Block[] = [
+  { id: 1, kind: 'trigger', value: '!hello', x: 90, y: 90, nextId: 2 },
+  { id: 2, kind: 'reply', value: 'Cześć! 👋', x: 430, y: 90, nextId: null },
+];
+
+export default function Home() {
+  const [blocks, setBlocks] = useState<Block[]>(initial);
+  const [selected, setSelected] = useState<number | null>(1);
+  const [movingBlock, setMovingBlock] = useState<{ id: number; offsetX: number; offsetY: number; pointerId: number } | null>(null);
+  const [connectFrom, setConnectFrom] = useState<number | null>(null);
+  const [connectPort, setConnectPort] = useState<'next'|'true'|'false'>('next');
+  const [tab, setTab] = useState<'blocks'|'code'|'settings'|'tickets'|'features'|'admin'>('blocks');
+  const [activeCategory, setActiveCategory] = useState('Start');
+  const [userEmail, setUserEmail] = useState<string | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [adminPreviewUser, setAdminPreviewUser] = useState<{id:string;email:string|null}|null>(null);
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [projectId, setProjectId] = useState<string | null>(null);
+  const [projectName, setProjectName] = useState('Moja pierwsza komenda');
+  const [botDisplayName, setBotDisplayName] = useState('');
+  const [botDescription, setBotDescription] = useState('');
+  const [botActivity, setBotActivity] = useState('');
+  const [botAvatarUrl, setBotAvatarUrl] = useState('');
+  const [botStatusText, setBotStatusText] = useState('');
+  const [botActivityType, setBotActivityType] = useState('Playing');
+  const [notice, setNotice] = useState('');
+  const [showGuide, setShowGuide] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [botCredential, setBotCredential] = useState<BotCredential | null>(null);
+  const [tokenDraft, setTokenDraft] = useState('');
+  const [botBusy, setBotBusy] = useState(false);
+  const [botNotice, setBotNotice] = useState('');
+  const supabase = useMemo(() => createClient(), []);
+
+  useEffect(() => {
+    let alive = true;
+    supabase.auth.getUser().then(({ data }) => { if (alive) setUserEmail(data.user?.email ?? null); });
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (alive) setUserEmail(session?.user?.email ?? null);
+    });
+    return () => { alive = false; subscription.unsubscribe(); };
+  }, [supabase]);
+
+  useEffect(() => {
+    if (!userEmail) { setIsAdmin(false); if (tab === 'admin') setTab('blocks'); return; }
+    if (new URLSearchParams(window.location.search).get('tab') === 'admin') setTab('admin');
+    let alive = true;
+    fetch('/api/admin', { cache: 'no-store' }).then(response => {
+      if (alive) setIsAdmin(response.ok);
+    }).catch(() => { if (alive) setIsAdmin(false); });
+    return () => { alive = false; };
+  }, [userEmail, tab]);
+
+  useEffect(() => {
+    if (!userEmail) { setProjects([]); setProjectId(null); return; }
+    let alive = true;
+    const params = new URLSearchParams(window.location.search);
+    const previewUserId = params.get('adminViewUser');
+    const loadRequest = previewUserId
+      ? fetch('/api/admin/preview?userId=' + encodeURIComponent(previewUserId), { cache: 'no-store' }).then(async response => {
+          const body = await response.json();
+          if (!response.ok) throw new Error(body.error || 'Nie udało się otworzyć podglądu użytkownika.');
+          return { projects: body.projects ?? [], previewUser: body.user };
+        })
+      : fetch('/api/projects').then(async response => {
+          const body = await response.json();
+          if (!response.ok) throw new Error(body.error || 'Nie udało się pobrać projektów.');
+          return { projects: body.projects ?? [], previewUser: null };
+        });
+    loadRequest.then(body => {
+      if (!alive) return;
+      const loaded: Project[] = body.projects ?? [];
+      setProjects(loaded);
+      setAdminPreviewUser(body.previewUser ? {id:body.previewUser.id,email:body.previewUser.email} : null);
+      const wantedId = params.get('project');
+      const wanted = loaded.find((item) => item.id === wantedId);
+      const connectedBotProject = loaded.find((item) => item.bot_credential);
+      const selectedProject = wanted ?? connectedBotProject ?? loaded[0];
+      if (selectedProject) openProject(selectedProject);
+      else { setProjectId(null); setProjectName('Brak projektów'); setBlocks([]); }
+    }).catch(error => { if (alive) setNotice(error.message); });
+    return () => { alive = false; };
+  }, [userEmail]);
+
+  useEffect(() => {
+    if (adminPreviewUser) { const previewProject=projects.find(item=>item.id===projectId); setBotCredential(previewProject?.bot_credential ? {project_id:previewProject.id,bot_username:previewProject.bot_credential.bot_username,enabled:previewProject.bot_credential.enabled,runtime_status:previewProject.bot_credential.runtime_status,runtime_message:previewProject.bot_credential.runtime_message,last_seen_at:null} : null); return; }
+    if (!userEmail || !projectId) { setBotCredential(null); return; }
+    let alive = true;
+    const refresh = async () => {
+      try {
+        const response = await fetch(`/api/bot-credentials?projectId=${encodeURIComponent(projectId)}`, { cache: 'no-store' });
+        const body = await response.json();
+        if (!response.ok) throw new Error(body.error || 'Nie udało się pobrać statusu bota.');
+        if (alive) setBotCredential(body.credential ?? null);
+      } catch (error) {
+        if (alive) setBotNotice(error instanceof Error ? error.message : 'Błąd statusu bota.');
+      }
+    };
+    void refresh();
+    const timer = window.setInterval(() => void refresh(), 2000);
+    return () => { alive = false; window.clearInterval(timer); };
+  }, [userEmail, projectId, adminPreviewUser, projects]);
+
+  const code = useMemo(() => {
+    const lines = ["// Kod wykonywany przez BotBlocks Runner", "client.on('messageCreate', async (message) => {", "  if (message.author.bot) return;"];
+    const byId = new Map(blocks.map((block) => [block.id, block]));
+    for (const trigger of blocks.filter((block) => block.kind === 'trigger')) {
+      lines.push('  if (message.content === ' + JSON.stringify(trigger.value) + ') {');
+      let actions: Block[] = [];
+      if (Object.prototype.hasOwnProperty.call(trigger, 'nextId')) {
+        let next = trigger.nextId ?? null;
+        const seen = new Set<number>([trigger.id]);
+        while (next !== null && !seen.has(next)) {
+          seen.add(next);
+          const node = byId.get(next);
+          if (!node) break;
+          actions.push(node);
+          next = node.nextId ?? null;
+        }
+      } else {
+        const from = blocks.indexOf(trigger) + 1;
+        const nextTrigger = blocks.findIndex((block, index) => index >= from && block.kind === 'trigger');
+        actions = blocks.slice(from, nextTrigger < 0 ? undefined : nextTrigger);
+      }
+      for (const action of actions) {
+        const value = JSON.stringify(action.value);
+        if (action.kind === 'reply') lines.push('    await channel.send(' + value + ');');
+        else if (action.kind === 'condition') lines.push('    // Warunek: ' + action.value + ' (fałsz zatrzymuje akcje tej ścieżki)');
+        else if (action.kind === 'channel') lines.push('    // Kanał docelowy: ' + action.value);
+        else if (action.kind === 'delay') lines.push('    await wait(' + Math.min(60, Math.max(0, Number(action.value) || 0)) + ' * 1000);');
+        else if (action.kind === 'reaction') lines.push('    await message.react(' + value + ');');
+        else if (action.kind === 'add_role') lines.push('    await member.roles.add(' + value + ');');
+        else if (action.kind === 'remove_role') lines.push('    await member.roles.remove(' + value + ');');
+        else if (action.kind === 'delete_message') lines.push('    await message.delete();');
+        else if (action.kind === 'dm') lines.push('    await message.author.send(' + value + ');');
+        else if (action.kind === 'random_reply') lines.push('    // Losowa odpowiedź z listy: ' + action.value.replaceAll('\n', ' / '));
+        else if (['timeout_member','kick_member','ban_member','clear_messages','pin_message','unpin_message','set_nickname'].includes(action.kind)) lines.push('    // Akcja: ' + blockTitle(action.kind) + ' — sprawdzane są uprawnienia.');
+      }
+      lines.push('  }');
+    }
+    lines.push('});');
+    return lines.join('\n');
+  }, [blocks]);
+
+  function add(kind: BlockKind) {
+    const id = Math.max(0, ...blocks.map(b => b.id)) + 1;
+    const option = blockOptions.find((item) => item.kind === kind);
+    const x = 90 + (blocks.length % 3) * 300;
+    const y = 90 + Math.floor(blocks.length / 3) * 150;
+    setBlocks([...blocks, { id, kind, value: option?.initial ?? '', x, y, nextId: null }]);
+    setSelected(id);
+    setConnectFrom(null);
+  }
+  function update(value: string) { setBlocks(blocks.map(b => b.id === selected ? { ...b, value } : b)); }
+  function remove() {
+    if (selected === null) return;
+    setBlocks(blocks.filter(b => b.id !== selected).map(b => ({ ...b, ...(b.nextId === selected ? { nextId: null } : {}), ...(b.nextTrueId === selected ? { nextTrueId: null } : {}), ...(b.nextFalseId === selected ? { nextFalseId: null } : {}) })));
+    if (connectFrom === selected) setConnectFrom(null);
+    setSelected(null);
+  }
+  function connectBlocks(fromId: number, toId: number) {
+    if (blocks.find((b) => b.id === toId)?.kind === 'trigger') { setNotice('Zdarzenie rozpoczyna osobną ścieżkę — połącz bloczek z akcją.'); setConnectFrom(null); return; }
+    if (fromId === toId) { setNotice('Nie można połączyć bloczka z samym sobą.'); setConnectFrom(null); return; }
+    const source = blocks.find((b) => b.id === fromId);
+    if ((connectPort === 'true' || connectPort === 'false') && source?.kind !== 'condition') { setNotice('Wyjścia TAK/NIE są dostępne tylko w bloczku Warunek.'); setConnectFrom(null); return; }
+    const outgoing = new Map(blocks.map((b) => [b.id, [b.nextId, b.nextTrueId, b.nextFalseId].filter((id): id is number => typeof id === 'number')]));
+    const reachesSource = (start: number, visited = new Set<number>()): boolean => {
+      if (start === fromId) return true;
+      if (visited.has(start)) return false;
+      visited.add(start);
+      return (outgoing.get(start) ?? []).some((id) => reachesSource(id, visited));
+    };
+    if (reachesSource(toId)) { setNotice('To połączenie utworzyłoby pętlę.'); setConnectFrom(null); setConnectPort('next'); return; }
+    setBlocks(blocks.map((b) => {
+      if (b.id !== fromId) return b;
+      if (connectPort === 'true') return { ...b, nextId: null, nextTrueId: toId };
+      if (connectPort === 'false') return { ...b, nextId: null, nextFalseId: toId };
+      return { ...b, nextId: toId, ...(b.kind === 'condition' ? { nextTrueId: null, nextFalseId: null } : {}) };
+    }));
+    setNotice(connectPort === 'true' ? 'Połączono wyjście TAK.' : connectPort === 'false' ? 'Połączono wyjście NIE.' : 'Połączono bloczki.');
+    setConnectFrom(null); setConnectPort('next');
+  }
+  function disconnectBlock(id: number) {
+    setBlocks(blocks.map((b) => b.id === id ? { ...b, nextId: null, nextTrueId: null, nextFalseId: null } : b));
+  }
+  function moveNode(id: number, x: number, y: number) {
+    setBlocks((current) => current.map((b) => b.id === id ? { ...b, x: Math.max(0, Math.min(1340, x)), y: Math.max(0, Math.min(940, y)) } : b));
+  }
+  function openProject(project: Project) {
+    setProjectId(project.id); setProjectName(project.name); setBlocks(project.blocks.map((block, index) => {
+      const following = project.blocks[index + 1];
+      const legacyNext = following && following.kind !== 'trigger' ? following.id : null;
+      return { ...block, x: Number.isFinite(block.x) ? block.x : 80 + (index % 3) * 300, y: Number.isFinite(block.y) ? block.y : 80 + Math.floor(index / 3) * 150, nextId: Object.prototype.hasOwnProperty.call(block, 'nextId') ? block.nextId : legacyNext, nextTrueId: block.nextTrueId ?? null, nextFalseId: block.nextFalseId ?? null };
+    })); setSelected(project.blocks[0]?.id ?? null); setConnectFrom(null); setBotDisplayName(project.bot_display_name ?? ''); setBotDescription(project.bot_description ?? ''); setBotActivity(project.bot_activity ?? ''); setBotAvatarUrl(project.bot_avatar_url ?? ''); setBotStatusText(project.bot_status_text ?? ''); setBotActivityType(project.bot_activity_type ?? 'Playing'); setNotice(project.bot_credential ? `Wczytano projekt połączony z botem ${project.bot_credential.bot_username ?? ''}.` : 'Wczytano projekt.');
+  }
+  async function saveProject() {
+    if (!userEmail) { window.location.href = '/auth'; return; }
+    setBusy(true); setNotice('');
+    try {
+      const response = await fetch('/api/projects', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: projectId, name: projectName, blocks, bot_display_name: botDisplayName, bot_description: botDescription, bot_activity: botActivity, bot_avatar_url: botAvatarUrl, bot_status_text: botStatusText, bot_activity_type: botActivityType }),
+      });
+      const body = await response.json();
+      if (!response.ok) throw new Error(body.error || 'Nie udało się zapisać.');
+      const saved = body.project as Project;
+      const profileResponse = await fetch('/api/projects/profile', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          projectId: saved.id,
+          bot_display_name: botDisplayName,
+          bot_description: botDescription,
+          bot_activity: botActivity,
+          bot_avatar_url: botAvatarUrl,
+          bot_status_text: botStatusText,
+          bot_activity_type: botActivityType,
+        }),
+      });
+      const profileBody = await profileResponse.json();
+      if (!profileResponse.ok) throw new Error(profileBody.error || 'Projekt zapisano, ale nie udało się zapisać ustawień profilu.');
+      const savedProject = { ...saved, ...profileBody.profile } as Project;
+      setProjectId(savedProject.id);
+      setBotDisplayName(savedProject.bot_display_name ?? '');
+      setBotDescription(savedProject.bot_description ?? '');
+      setBotActivity(savedProject.bot_activity ?? '');
+      setBotAvatarUrl(savedProject.bot_avatar_url ?? '');
+      setBotStatusText(savedProject.bot_status_text ?? '');
+      setBotActivityType(savedProject.bot_activity_type ?? 'Playing');
+      setProjects(current => [savedProject, ...current.filter(item => item.id !== savedProject.id)]);
+      setNotice('Projekt i ustawienia zapisane. Profil bota zsynchronizuje się, gdy worker będzie online.');
+    } catch (error) { setNotice(error instanceof Error ? error.message : 'Błąd zapisu.'); }
+    finally { setBusy(false); }
+  }
+  async function saveBotToken() {
+    if (!projectId) { setBotNotice('Najpierw zapisz projekt.'); return; }
+    if (!tokenDraft.trim()) { setBotNotice('Wklej token bota Discord.'); return; }
+    setBotBusy(true); setBotNotice('');
+    try {
+      const response = await fetch('/api/bot-credentials', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ projectId, token: tokenDraft.trim() }),
+      });
+      const body = await response.json();
+      if (!response.ok) throw new Error(body.error || 'Nie udało się zapisać tokenu.');
+      setTokenDraft('');
+      setBotNotice(`Token sprawdzony i zapisany dla ${body.bot.username}.`);
+      const status = await fetch(`/api/bot-credentials?projectId=${encodeURIComponent(projectId)}`, { cache: 'no-store' });
+      const statusBody = await status.json();
+      setBotCredential(statusBody.credential ?? null);
+    } catch (error) { setBotNotice(error instanceof Error ? error.message : 'Błąd zapisu tokenu.'); }
+    finally { setBotBusy(false); }
+  }
+  async function toggleBot() {
+    if (!projectId || !botCredential) return;
+    setBotBusy(true); setBotNotice('');
+    try {
+      const action = botCredential.enabled ? 'stop' : 'start';
+      const response = await fetch('/api/bot-credentials', {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ projectId, action }),
+      });
+      const body = await response.json();
+      if (!response.ok) throw new Error(body.error || 'Nie udało się zmienić stanu bota.');
+      setBotCredential(current => current ? { ...current, ...body.credential } : current);
+      setBotNotice(action === 'start' ? 'Wysłano polecenie uruchomienia. Status zmieni się, gdy worker połączy się z Discord.' : 'Wysłano polecenie zatrzymania.');
+    } catch (error) { setBotNotice(error instanceof Error ? error.message : 'Błąd sterowania botem.'); }
+    finally { setBotBusy(false); }
+  }
+  async function restartBot() {
+    if (!projectId || !botCredential || botBusy) return;
+    setBotBusy(true); setBotNotice('Restartuję bota: zatrzymuję połączenie…');
+    try {
+      const stopResponse = await fetch('/api/bot-credentials', {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ projectId, action: 'stop' }),
+      });
+      const stopBody = await stopResponse.json();
+      if (!stopResponse.ok) throw new Error(stopBody.error || 'Nie udało się zatrzymać bota przed restartem.');
+      setBotCredential(current => current ? { ...current, ...stopBody.credential } : current);
+      setBotNotice('Bot jest zatrzymywany. Czekam na worker, aby zamknął połączenie…');
+      // Runner sprawdza polecenia co 2 sekundy; krótka przerwa pozwala
+      // mu odebrać polecenie zatrzymania przed ponownym startem.
+      await new Promise(resolve => window.setTimeout(resolve, 2500));
+      const startResponse = await fetch('/api/bot-credentials', {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ projectId, action: 'start' }),
+      });
+      const startBody = await startResponse.json();
+      if (!startResponse.ok) throw new Error(startBody.error || 'Bot zatrzymany, ale nie udało się go ponownie uruchomić.');
+      setBotCredential(current => current ? { ...current, ...startBody.credential } : current);
+      setBotNotice('Wysłano polecenie ponownego uruchomienia. Poczekaj, aż status zmieni się na Online.');
+    } catch (error) {
+      setBotNotice(error instanceof Error ? error.message : 'Nie udało się zrestartować bota.');
+    } finally { setBotBusy(false); }
+  }
+  async function removeBotToken() {
+    if (!projectId || !window.confirm('Usunąć zapisany token Discord? Bot zostanie odłączony.')) return;
+    setBotBusy(true); setBotNotice('');
+    try {
+      const response = await fetch(`/api/bot-credentials?projectId=${encodeURIComponent(projectId)}`, { method: 'DELETE' });
+      const body = await response.json();
+      if (!response.ok) throw new Error(body.error || 'Nie udało się usunąć tokenu.');
+      setBotCredential(null); setTokenDraft(''); setBotNotice('Token został usunięty.');
+    } catch (error) { setBotNotice(error instanceof Error ? error.message : 'Błąd usuwania tokenu.'); }
+    finally { setBotBusy(false); }
+  }
+  async function signOut() { await supabase.auth.signOut(); setNotice('Wylogowano.'); }
+
+  const active = blocks.find(b => b.id === selected);
+  return <main className="shell">
+    <header className="topbar"><div className="brand"><div className="brandmark"><Blocks size={22}/></div><span>Bot<span className="accent">Blocks</span></span></div><div className="topmeta"><span className="status-dot"/>{adminPreviewUser ? <><span>Podgląd konta: {adminPreviewUser.email || adminPreviewUser.id}</span></> : userEmail ? <><Link className="account-action" href="/bots"><Bot size={14}/> Boty</Link><span>{userEmail}</span><button className="account-action" onClick={signOut}><LogOut size={14}/> Wyloguj</button></> : <Link className="account-action" href="/auth">Zaloguj / Załóż konto</Link>}<button className="save" onClick={saveProject} disabled={busy || !!adminPreviewUser}><Save size={16}/> {busy ? 'Zapisuję…' : 'Zapisz'}</button></div></header>
+    <section className="hero"><div><div className="eyebrow"><Zap size={14}/> DISCORD BOT BUILDER</div><h1>Twój bot. Twoje zasady.<br/><span>Bez pisania kodu.</span></h1><p>Układaj bloczki, łącz logikę i twórz własnego bota Discord.</p></div><div className="hero-icon"><Bot size={58}/><span>EDYTOR BLOCZKOWY</span></div></section>
+    {adminPreviewUser && <div className="admin-full-preview-bar"><div><strong>Podgląd całego konta: {adminPreviewUser.email || adminPreviewUser.id}</strong><span>Pełny widok BotBlocks użytkownika · tylko do odczytu</span></div><button onClick={()=>{window.location.href='/?tab=admin';}}>Wyjdź z tej perspektywy</button></div>}<section className={"project-bar" + (adminPreviewUser ? " admin-readonly-preview" : "")}><label htmlFor="project-name">NAZWA PROJEKTU</label><input id="project-name" value={projectName} maxLength={80} onChange={e=>setProjectName(e.target.value)}/>{userEmail && <><label htmlFor="saved-projects"><FolderOpen size={13}/> ZAPISANE</label><select id="saved-projects" value={projectId ?? ''} onChange={e=>{const p=projects.find(item=>item.id===e.target.value);if(p)openProject(p);else{setProjectId(null);setProjectName('Nowy projekt');setBlocks(initial);setSelected(1);setBotDisplayName('');setBotDescription('');setBotActivity('');setBotAvatarUrl('');setBotStatusText('');setBotActivityType('Playing');}}}><option value="">Nowy projekt</option>{projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></>}{notice && <span className="notice" role="status">{notice}</span>}</section>
+    <section className={'workspace ' + (tab==='features' ? 'features-mode' : '') + (adminPreviewUser ? ' admin-readonly-preview' : '')}>
+      <aside className="sidebar"><div className="side-title">BIBLIOTEKA BLOCZKÓW</div><div className="category-tabs">{blockCategories.map((category) => <button key={category} className={'category-tab ' + (activeCategory === category ? 'active' : '')} onClick={() => setActiveCategory(category)}>{category}</button>)}</div>{blockOptions.filter((option) => option.category === activeCategory).map((option) => <button key={option.kind} className={'block-add ' + option.kind} onClick={() => add(option.kind)}><span className="block-symbol">{option.kind === 'trigger' ? '⚡' : option.kind === 'reply' ? '↗' : option.kind === 'condition' ? '◇' : option.kind === 'reaction' ? '😊' : option.kind === 'delay' ? '◷' : option.kind.includes('role') ? '♟' : option.kind === 'channel' ? '#' : option.kind === 'delete_message' ? '⌫' : option.kind === 'dm' ? '✉' : option.kind === 'clear_messages' ? '🧹' : option.kind === 'timeout_member' ? '🔇' : option.kind === 'kick_member' ? '👢' : option.kind === 'ban_member' ? '⛔' : option.kind === 'pin_message' || option.kind === 'unpin_message' ? '📌' : option.kind === 'set_nickname' ? '🏷️' : '🎲'}</span><span><b>{option.title}</b><small>{option.hint}</small></span><Plus size={16}/></button>)}<div className="sidebar-note"><b>Jak zacząć?</b><br/>1. Dodaj „Zdarzenie” — komendę, np. !pomoc.<br/>2. Pod nim dodaj akcje, np. „Wiadomość”.<br/>3. Przeciągaj bloczki po planszy i użyj „Połącz”, aby wskazać następny bloczek.<br/><br/><b>Ważne:</b> akcje moderacji wymagają administratora i odpowiednich uprawnień bota.</div></aside>
+      <section className="editor"><div className="panel-head"><div><span className="panel-kicker">EDYTOR</span><h2>{projectName || 'Nowy projekt'}</h2></div><div className="tabs"><button className={tab==='blocks'?'active':''} onClick={()=>setTab('blocks')}><Blocks size={15}/> Bloczki</button><button className={tab==='code'?'active':''} onClick={()=>setTab('code')}><Code2 size={15}/> Kod</button><button className={tab==='settings'?'active':''} onClick={()=>setTab('settings')}><Settings size={15}/> Ustawienia</button><button className={tab==='tickets'?'active':''} onClick={()=>setTab('tickets')}><Ticket size={15}/> Tickety</button><button className={tab==='features'?'active':''} onClick={()=>setTab('features')}><Zap size={15}/> Gotowe funkcje</button>{isAdmin && !adminPreviewUser && <button className={tab==='admin'?'active':''} onClick={()=>setTab('admin')}><Settings size={15}/> Administracja</button>}</div></div>
+        {tab==='admin' && !adminPreviewUser ? <AdminStudio/> : tab==='tickets' ? <TicketStudio projectId={projectId} userEmail={userEmail} previewData={projects.find(p=>p.id===projectId)?.ticket_config ?? null} previewDirectory={projects.find(p=>p.id===projectId)?.ticket_discord_cache ?? null} readOnly={!!adminPreviewUser}/> : tab==='settings' ? <div className="bot-settings"><div className="settings-intro"><div className="settings-avatar">{botAvatarUrl ? <img src={botAvatarUrl} alt="Podgląd zdjęcia bota" onError={e=>{e.currentTarget.style.display='none';}}/> : <Bot size={34}/>}</div><div><h3>Profil tego bota</h3><p>Nazwa, zdjęcie i aktywność będą synchronizowane z Discordem, gdy bot jest uruchomiony. Opis zostaje w BotBlocks.</p></div></div><div className="settings-grid"><label>Nazwa bota na Discordzie<input minLength={2} maxLength={32} pattern="[a-z0-9_.]{2,32}" title="2–32 znaki: małe litery, cyfry, kropka lub podkreślenie" placeholder="botblocks_bot" value={botDisplayName} onChange={e=>setBotDisplayName(e.target.value)}/></label><label>Aktywność bota<input maxLength={100} value={botActivity} onChange={e=>setBotActivity(e.target.value)} placeholder="np. Minecraft, Valorant, GTA V"/></label><label>Typ aktywności<select value={botActivityType} onChange={e=>setBotActivityType(e.target.value)}><option value="Playing">Gra w</option><option value="Watching">Ogląda</option><option value="Listening">Słucha</option><option value="Competing">Rywalizuje w</option></select></label><label className="settings-wide">Opis bota<textarea maxLength={500} rows={4} value={botDescription} onChange={e=>setBotDescription(e.target.value)} placeholder="Napisz, do czego służy bot i co potrafi…"/></label><label className="settings-wide">Zdjęcie profilowe — URL<input type="url" maxLength={500} value={botAvatarUrl} onChange={e=>setBotAvatarUrl(e.target.value)} placeholder="https://…"/></label><label className="settings-wide">Status niestandardowy (motto)<input maxLength={120} value={botStatusText} onChange={e=>setBotStatusText(e.target.value)} placeholder="np. Pomagam na serwerze 24/7"/></label></div><p className="settings-footnote">Zmiany zapisz przyciskiem „Zapisz” u góry. Nazwa (maks. 32 znaki), zdjęcie i aktywność synchronizują się z Discordem w ciągu około 15 sekund, jeśli bot jest online. Discord może ograniczać częste zmiany nazwy lub awatara. Opis jest widoczny w BotBlocks — Discord nie udostępnia edycji opisu bota przez standardowe API.</p></div> : tab==='features' ? <ReadyFeaturesStudio projectId={projectId} userEmail={userEmail} previewTicketConfig={projects.find(p=>p.id===projectId)?.ticket_config ?? null} previewDirectory={projects.find(p=>p.id===projectId)?.ticket_discord_cache ?? null} readOnly={!!adminPreviewUser}/>  : tab==='blocks' ? <div className="canvas">
+          {showGuide && <div className="beginner-guide"><button className="guide-close" onClick={()=>setShowGuide(false)}>Ukryj poradnik ×</button><b>Buduj własny układ</b><p>Dodaj bloczki z lewej strony, przeciągnij je w dowolne miejsce i połącz przyciskiem „Połącz”.</p><div className="guide-steps"><span>⚡ Zdarzenie</span><span>↗ Akcja</span><span>Połącz → kliknij następny bloczek</span></div><small>Zwykłe bloczki mają jedno wyjście. Warunek ma dwa wyjścia: TAK i NIE — połącz je z osobnymi akcjami.</small></div>}
+          <div className="canvas-toolbar"><span className="canvas-hint">{connectFrom === null ? 'PRZECIĄGAJ BLOCZKI I UŁÓŻ JE NA PLANSZY' : 'WYBIERZ BLOCZEK DO POŁĄCZENIA'}</span><button type="button" className="canvas-tool" onClick={()=>{setConnectFrom(null);setConnectPort('next');setNotice('Anulowano łączenie.');}}>Anuluj łączenie</button></div>
+          <div className="board-scroll"><div className="node-board" onPointerMove={(e) => {
+            if (!movingBlock || e.pointerId !== movingBlock.pointerId) return;
+            const rect = e.currentTarget.getBoundingClientRect();
+            moveNode(movingBlock.id, e.clientX - rect.left - movingBlock.offsetX, e.clientY - rect.top - movingBlock.offsetY);
+          }} onPointerUp={(e) => { if (movingBlock?.pointerId === e.pointerId) setMovingBlock(null); }} onPointerCancel={() => setMovingBlock(null)}>
+            <svg className="node-wires" width="1600" height="1100" viewBox="0 0 1600 1100" aria-hidden="true">
+              <defs><marker id="node-arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#70d9ce"/></marker></defs>
+              {blocks.filter((b) => b.nextId !== null && b.nextId !== undefined).map((b) => {
+                const target = blocks.find((candidate) => candidate.id === b.nextId);
+                if (!target) return null;
+                const x1=(b.x ?? 80)+125, y1=(b.y ?? 80)+100, x2=(target.x ?? 80)+125, y2=(target.y ?? 80);
+                const bend=Math.max(55,Math.abs(y2-y1)*0.45);
+                return <path key={b.id} d={`M ${x1} ${y1} C ${x1} ${y1+bend}, ${x2} ${y2-bend}, ${x2} ${y2}`} fill="none" stroke="#70d9ce" strokeWidth="3" markerEnd="url(#node-arrow)"/>;
+              })}
+              {blocks.filter((b) => b.kind === 'condition').flatMap((b) => [
+                { source: b, targetId: b.nextTrueId, port: 'TAK', color: '#70d9ce' },
+                { source: b, targetId: b.nextFalseId, port: 'NIE', color: '#f0b36e' },
+              ]).map(({source,targetId,port,color}) => {
+                const target = blocks.find((candidate) => candidate.id === targetId);
+                if (!target) return null;
+                const x1=(source.x ?? 80)+125, y1=(source.y ?? 80)+100, x2=(target.x ?? 80)+125, y2=(target.y ?? 80);
+                return <path key={source.id + '-' + port} d={`M ${x1} ${y1} C ${x1} ${y1+55}, ${x2} ${y2-55}, ${x2} ${y2}`} fill="none" stroke={color} strokeWidth="3" strokeDasharray="7 4" markerEnd="url(#node-arrow)"/>;
+              })}
+            </svg>
+            {blocks.map((b) => <div key={b.id} role="group" tabIndex={-1} onKeyDown={(e)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(connectFrom!==null)connectBlocks(connectFrom,b.id);else setSelected(b.id);}}} onPointerDown={(e) => {
+              if (adminPreviewUser) { setSelected(b.id); return; }
+              if ((e.target as HTMLElement).closest('button')) return;
+              const rect=e.currentTarget.parentElement?.getBoundingClientRect();
+              if (!rect) return;
+              const x=e.clientX-rect.left, y=e.clientY-rect.top;
+              setMovingBlock({id:b.id,offsetX:x-(b.x??80),offsetY:y-(b.y??80),pointerId:e.pointerId});
+              (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+              setSelected(b.id);
+              e.preventDefault();
+            }} onClick={() => {if(connectFrom!==null) connectBlocks(connectFrom,b.id);else setSelected(b.id);}} className={`logic-block node-block ${b.kind} ${selected===b.id?'chosen':''} ${connectFrom===b.id?'connect-source':''}`} style={{left:b.x??80,top:b.y??80}}>
+              <span className="block-label">{blockTitle(b.kind).toLocaleUpperCase('pl-PL')}</span><strong>{b.value.length>70 ? b.value.slice(0,67)+'…' : b.value}</strong>
+              <div className="node-actions"><button type="button" onPointerDown={(e)=>e.stopPropagation()} onClick={(e)=>{e.stopPropagation();setConnectPort('next');setConnectFrom(connectFrom===b.id?null:b.id);setSelected(b.id);setNotice(connectFrom===b.id?'Anulowano łączenie.':'Teraz kliknij bloczek docelowy.');}}>{connectFrom===b.id&&connectPort==='next'?'Wybierz cel':'Połącz'}</button>{b.kind==='condition' ? <><button type="button" onPointerDown={(e)=>e.stopPropagation()} onClick={(e)=>{e.stopPropagation();setConnectFrom(b.id);setConnectPort('true');setSelected(b.id);setNotice('Kliknij cel ścieżki TAK.');}}>TAK →</button><button type="button" onPointerDown={(e)=>e.stopPropagation()} onClick={(e)=>{e.stopPropagation();setConnectFrom(b.id);setConnectPort('false');setSelected(b.id);setNotice('Kliknij cel ścieżki NIE.');}}>NIE →</button></> : null}{(b.nextId!=null||b.nextTrueId!=null||b.nextFalseId!=null)?<button type="button" onPointerDown={(e)=>e.stopPropagation()} onClick={(e)=>{e.stopPropagation();disconnectBlock(b.id);}}>Rozłącz</button>:null}</div>
+            </div>)}
+          </div></div>
+        </div> : <pre className="code">{code}</pre>}
+        <div className="panel-foot"><span>{blocks.length} bloczków w projekcie</span><button className="run" onClick={()=>setNotice('Podgląd kodu. Aby uruchomić bota, dodaj token i skonfiguruj BotBlocks Runner.') }><Play size={15} fill="currentColor"/> Podgląd</button></div>
+      </section>
+      <aside className="properties"><div className="side-title">WŁAŚCIWOŚCI</div>{active ? <><label>Typ bloczka</label><div className="property-type">{blockTitle(active.kind)}</div><label>Ustawienie bloczka</label>{active.kind === 'random_reply' ? <textarea className="block-textarea" rows={5} value={active.value} onChange={e=>update(e.target.value)}/> : <input value={active.value} onChange={e=>update(e.target.value)}/>}{active.kind === 'condition' ? <small className="block-help"><b>Warunek — wybierz jeden zapis:</b><br/><code>contains:tekst</code> — wiadomość zawiera tekst<br/><code>starts:!komenda</code> — zaczyna się od tekstu<br/><code>equals:!test</code> — jest dokładnie taka sama<br/><code>has-role:VIP</code> — autor ma rolę VIP<br/><code>is-admin</code> — autor jest administratorem<br/>Jeśli warunek nie pasuje, bot kończy wykonywanie tej komendy.</small> : active.kind === 'channel' ? <small className="block-help">Wpisz nazwę kanału (np. ogólny) lub jego ID. Bot musi mieć tam prawo wysyłania wiadomości.</small> : active.kind === 'delay' ? <small className="block-help">Liczba sekund od 0 do 60.</small> : active.kind === 'add_role' || active.kind === 'remove_role' ? <small className="block-help">Wpisz dokładną nazwę roli lub jej ID. Bot musi mieć Zarządzanie rolami, a jego rola musi być wyżej.</small> : active.kind === 'reaction' ? <small className="block-help">Wpisz emoji, np. 👍. Bot potrzebuje prawa Dodawanie reakcji.</small> : active.kind === 'random_reply' ? <small className="block-help">Wpisz kilka odpowiedzi, każdą w osobnej linii. Bot wybierze jedną losowo. Możesz używać zmiennych {'{user}'}, {'{username}'}, {'{server}'}, {'{channel}'}, {'{user_id}'}, {'{server_id}'}, {'{member_count}'}.</small> : active.kind === 'dm' ? <small className="block-help">Wiadomość prywatna do osoby, która użyła komendy. Użytkownik musi przyjmować DM. Możesz używać zmiennych: {'{user}'}, {'{username}'}, {'{server}'}, {'{channel}'}, {'{user_id}'}, {'{server_id}'}, {'{member_count}'}.</small> : active.kind === 'delete_message' ? <small className="block-help">Usuwa wiadomość, którą użytkownik wysłał jako komendę. Bot potrzebuje prawa „Zarządzanie wiadomościami”.</small> : active.kind === 'timeout_member' ? <small className="block-help">Nakłada timeout na osobę oznaczoną w komendzie. Wpisz czas w minutach (1–40320), np. !timeout @osoba. Uruchomić może administrator; bot potrzebuje „Moderuj członków”.</small> : active.kind === 'kick_member' ? <small className="block-help">Wyrzuca z serwera osobę oznaczoną w komendzie, np. !kick @osoba. Uruchomić może administrator; bot potrzebuje „Wyrzucaj członków”.</small> : active.kind === 'ban_member' ? <small className="block-help">Banuje osobę oznaczoną w komendzie, np. !ban @osoba. Uruchomić może administrator; bot potrzebuje „Banuj członków”.</small> : active.kind === 'clear_messages' ? <small className="block-help">Wpisz liczbę wiadomości do usunięcia (1–100). Bot potrzebuje „Zarządzanie wiadomościami”. Discord nie pozwala masowo usuwać wiadomości starszych niż 14 dni.</small> : active.kind === 'pin_message' || active.kind === 'unpin_message' ? <small className="block-help">Przypina lub odpina wiadomość, którą użytkownik wpisał jako komendę. Bot potrzebuje „Zarządzanie wiadomościami”.</small> : active.kind === 'set_nickname' ? <small className="block-help">Zmienia pseudonim osoby oznaczonej w komendzie, np. !nick @osoba. Bot potrzebuje „Zarządzanie pseudonimami”.</small> : active.kind === 'reply' ? <small className="block-help">Zmienne, które bot automatycznie podmieni: <code>{'{user}'}</code> — oznaczenie osoby, <code>{'{username}'}</code> — jej nazwa, <code>{'{server}'}</code> — nazwa serwera, <code>{'{channel}'}</code> — nazwa kanału, <code>{'{user_id}'}</code> — ID osoby, <code>{'{server_id}'}</code> — ID serwera, <code>{'{member_count}'}</code> — liczba członków.</small> : null}<button className="delete" onClick={remove}><Trash2 size={15}/> Usuń bloczek</button></>:<p className="empty">Wybierz bloczek na planszy, aby zmienić jego ustawienia.</p>}<div className="secure bot-control"><span>🔒</span><b>Bot Discord</b>{!userEmail ? <p>Zaloguj się, aby dodać token bota.</p> : !projectId ? <p>Najpierw zapisz projekt, aby przypisać do niego token Discord.</p> : <><p>{botCredential?.bot_username ? <>Połączony bot: <strong>{botCredential.bot_username}</strong></> : 'Dodaj token bota. Token jest szyfrowany na serwerze i nie jest wyświetlany ponownie.'}</p><input className="token-input" type="password" autoComplete="new-password" spellCheck={false} placeholder="Wklej token bota Discord" value={tokenDraft} onChange={e=>setTokenDraft(e.target.value)}/><button className="token-save" onClick={saveBotToken} disabled={botBusy || !tokenDraft.trim()}>{botBusy ? 'Przetwarzanie…' : 'Sprawdź i zapisz token'}</button>{botCredential && <><div className="runtime-line"><span className={`runtime-dot ${botCredential.runtime_status}`}/><span>Status: <strong>{({stopped:'Zatrzymany',starting:'Uruchamianie',online:'Online',error:'Błąd'})[botCredential.runtime_status]}</strong></span></div>{botCredential.runtime_message && <small className="runtime-message">{botCredential.runtime_message}</small>}<div className="bot-actions"><button onClick={toggleBot} disabled={botBusy}>{botCredential.enabled ? 'Zatrzymaj bota' : 'Uruchom bota'}</button><button onClick={restartBot} disabled={botBusy || !botCredential.enabled || botCredential.runtime_status !== 'online'}>Restartuj bota</button><button className="token-remove" onClick={removeBotToken} disabled={botBusy}>Usuń token</button></div></>}{botNotice && <small className="runtime-message" role="status">{botNotice}</small>}</>}</div></aside>
+    </section>
+    <footer>BOTBLOCKS <span>•</span> WERSJA ROZWOJOWA <span className="foot-right">Zapis projektów wymaga konta. Bot 24/7 wymaga uruchomionego Runnera.</span></footer>
+  </main>;
+}
 
 
-.project-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 16px;padding:12px 15px;border:1px solid var(--line);border-radius:11px;background:#101a2d}.project-bar label{display:flex;align-items:center;gap:5px;color:#8794ad;font:9px 'DM Mono';letter-spacing:1px}.project-bar input,.project-bar select{background:#0b1425;border:1px solid #34435d;border-radius:7px;padding:8px 10px;color:white;font:11px Manrope;min-width:170px}.notice{font-size:11px;color:var(--cyan)}.account-action{display:inline-flex;align-items:center;gap:5px;color:#c5d2e8;text-decoration:none;background:transparent;border:1px solid #34445e;border-radius:7px;padding:8px 10px;font-size:11px;cursor:pointer}.account-action:hover{border-color:var(--cyan)}.save:disabled{opacity:.6;cursor:wait}.auth-shell{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% -20%,#1d2b4c 0,transparent 55%),var(--bg)}.auth-card{width:min(100%,430px);padding:36px;border:1px solid var(--line);border-radius:18px;background:#101a2d;box-shadow:0 20px 70px #0005}.auth-brand{font-size:24px;font-weight:800;letter-spacing:-1px;color:white;text-decoration:none}.auth-brand span{color:var(--cyan)}.auth-eyebrow{margin:28px 0 8px;color:var(--cyan);font:10px 'DM Mono';letter-spacing:1.4px}.auth-card h1{font-size:32px;letter-spacing:-1.3px;margin:0 0 9px}.auth-subtitle{color:#9ba8bf;font-size:13px;line-height:1.6;margin:0 0 25px}.auth-form{display:flex;flex-direction:column;gap:9px}.auth-form label{margin-top:8px;color:#b8c5d9;font-size:11px}.auth-form input{width:100%;background:#0b1425;border:1px solid #34435d;border-radius:8px;padding:12px;color:white;font:13px Manrope}.auth-form input:focus{outline:1px solid var(--cyan);border-color:var(--cyan)}.auth-submit{margin-top:12px;border:0;border-radius:8px;background:var(--cyan);color:#071b20;padding:12px;font-weight:800;cursor:pointer}.auth-submit:disabled{opacity:.6}.auth-error,.auth-message{font-size:11px;line-height:1.5}.auth-error{color:#f3a5b1}.auth-message{color:var(--cyan)}.auth-switch{text-align:center;color:#9ba8bf;font-size:11px;margin:22px 0}.auth-switch button{border:0;background:transparent;color:var(--cyan);font-weight:700;cursor:pointer}.auth-back{display:block;text-align:center;color:#8391a9;font-size:11px;text-decoration:none}
-@media(max-width:700px){.project-bar{align-items:flex-start}.project-bar label{width:auto}.project-bar input,.project-bar select{flex:1;min-width:120px}.topmeta{gap:5px}.account-action{padding:7px;font-size:10px}.foot-right{float:none;display:block;margin-top:8px}.auth-card{padding:26px}}
-
-
-.bot-control{margin-top:24px}.token-input{width:100%;margin-top:12px;background:#0b1425;border:1px solid #34435d;border-radius:7px;padding:10px;color:#e8efff;font:11px 'DM Mono';min-width:0}.token-input:focus{outline:1px solid var(--cyan);border-color:var(--cyan)}.token-save,.bot-actions button{width:100%;margin-top:8px;padding:9px 10px;border:1px solid #3b7180;border-radius:7px;background:#123342;color:#a6f2f1;font:700 10px Manrope;cursor:pointer}.token-save:disabled,.bot-actions button:disabled{opacity:.5;cursor:wait}.runtime-line{display:flex;align-items:center;gap:7px;margin-top:14px;color:#aebbd0;font-size:10px}.runtime-dot{width:7px;height:7px;border-radius:50%;background:#7d8799}.runtime-dot.online{background:#45d49b;box-shadow:0 0 9px #45d49b66}.runtime-dot.starting{background:#e8bb64}.runtime-dot.error{background:#ed7d8c}.runtime-message{display:block;margin-top:8px;color:#9eb0c8;font-size:10px;line-height:1.5}.bot-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}.bot-actions .token-remove{border-color:#71404d;background:#321c2a;color:#ffb5c1}.runtime-help{margin-top:12px!important;font-size:9px!important;line-height:1.55!important;color:#7889a3!important}.bot-control p strong{color:#eaf3ff}
-
-.logic-block{cursor:grab}.logic-block:active{cursor:grabbing}.logic-block.dragging{opacity:.42;transform:scale(.985)}
-
-
-.bots-hero{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:58px 0 34px}.bots-hero h1{margin:14px 0 10px}.bots-hero p{margin:0;color:#9ba8bf;font-size:14px}.bots-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin:12px 0 36px}.bot-card{display:flex;align-items:center;gap:13px;text-align:left;width:100%;padding:18px;border:1px solid var(--line);border-radius:13px;background:#111a2e;color:var(--text);cursor:pointer;transition:border-color .15s,transform .15s}.bot-card:hover{border-color:var(--cyan);transform:translateY(-2px)}.bot-card>svg{margin-left:auto;color:#8da0ba}.bot-card-icon{width:48px;height:48px;display:grid;place-items:center;border:1px solid #315d64;border-radius:12px;background:#1a3342;color:var(--cyan)}.bot-card-copy{display:flex;flex-direction:column;gap:5px}.bot-card-copy strong{font-size:13px}.bot-card-copy small{font-size:10px;color:#91a0b8}.bots-empty,.bots-error{color:#aab8cf;font-size:13px}.bots-error{color:#ffabb8}.bots-empty-card{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:54px 20px;margin:10px 0 35px;border:1px dashed #34445e;border-radius:16px;background:#101a2d;color:var(--cyan)}.bots-empty-card h2{margin:0;color:var(--text);font-size:18px}.bots-empty-card p{max-width:420px;margin:0 0 8px;color:#9ba8bf;font-size:12px;line-height:1.6}.bots-empty-card .save{margin:0}.bots-shell{min-height:100vh}@media(max-width:560px){.bots-hero{align-items:flex-start;flex-direction:column;padding:38px 0 26px}.bots-hero .save{margin:0}}
-
-
-.block-help{display:block;margin-top:8px;color:#8fa4ba;font-size:9px;line-height:1.55}.block-add.condition .block-symbol,.block-add.channel .block-symbol,.block-add.delay .block-symbol,.block-add.reaction .block-symbol,.block-add.add_role .block-symbol,.block-add.remove_role .block-symbol,.block-add.delete_message .block-symbol,.block-add.dm .block-symbol,.block-add.random_reply .block-symbol{color:#c3b4ff}.block-add{margin-bottom:7px}.sidebar{max-height:680px;overflow:auto}
-
-.block-textarea{width:100%;margin-top:0;background:#0b1425;border:1px solid #34435d;border-radius:7px;padding:10px;color:white;font:12px Manrope;resize:vertical;min-height:100px}.block-textarea:focus{outline:1px solid var(--cyan);border-color:var(--cyan)}
-
-
-.bot-settings{padding:24px;min-height:330px;background:#0e1729}.settings-intro{display:flex;align-items:center;gap:15px;padding:17px;border:1px solid #2c4359;border-radius:12px;background:#132235;margin-bottom:22px}.settings-avatar{width:64px;height:64px;flex:0 0 64px;display:grid;place-items:center;overflow:hidden;border:1px solid #315d64;border-radius:16px;background:#1a3342;color:var(--cyan)}.settings-avatar img{width:100%;height:100%;object-fit:cover}.settings-intro h3{margin:0 0 5px;font-size:15px}.settings-intro p{margin:0;color:#91a4bc;font-size:11px;line-height:1.55}.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:17px}.settings-grid label{display:flex;flex-direction:column;gap:7px;color:#aab8cf;font-size:11px}.settings-grid input,.settings-grid textarea{width:100%;min-width:0;background:#0b1425;border:1px solid #34435d;border-radius:8px;padding:11px;color:white;font:12px Manrope;outline:none}.settings-grid input:focus,.settings-grid textarea:focus{border-color:var(--cyan)}.settings-grid textarea{resize:vertical;line-height:1.5}.settings-wide{grid-column:1/-1}.settings-footnote{margin:18px 0 0;color:#788da8;font-size:10px;line-height:1.6}@media(max-width:600px){.bot-settings{padding:16px}.settings-grid{grid-template-columns:1fr}.settings-wide{grid-column:auto}.settings-intro{align-items:flex-start}}
-
-.bot-card-icon{overflow:hidden;flex:0 0 48px}.bot-card-icon img{width:100%;height:100%;object-fit:cover}.bot-card-copy small+small{max-width:230px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-
-.settings-grid select{width:100%;min-width:0;background:#0b1425;border:1px solid #34435d;border-radius:8px;padding:11px;color:white;font:12px Manrope;outline:none}.settings-grid select:focus{border-color:var(--cyan)}
-
-/* Beginner guide and expanded block library */
-.beginner-guide{position:relative;margin:0 0 22px;padding:17px 18px;border:1px solid #315d64;border-radius:12px;background:linear-gradient(135deg,#142c38,#17243a);color:#eaf5ff}
-.beginner-guide>b{display:block;font-size:13px;color:#b9f4e8;padding-right:105px}
-.beginner-guide p{margin:7px 0 10px;color:#9eb4c9;font-size:11px}
-.beginner-guide small{display:block;margin-top:10px;color:#91a9be;font-size:10px;line-height:1.55}
-.guide-steps{display:flex;flex-wrap:wrap;gap:7px}
-.guide-steps span{padding:7px 9px;border:1px solid #3b536b;border-radius:7px;background:#0d1a2b;color:#dcecff;font-size:10px}
-.guide-steps code,.beginner-guide code{color:#8fe8dc;font-family:'DM Mono',monospace}
-.guide-close{position:absolute;right:12px;top:11px;border:0;background:transparent;color:#9eb4c9;font-size:9px;cursor:pointer}
-.block-add.timeout_member .block-symbol,.block-add.kick_member .block-symbol,.block-add.ban_member .block-symbol,.block-add.clear_messages .block-symbol,.block-add.pin_message .block-symbol,.block-add.unpin_message .block-symbol,.block-add.set_nickname .block-symbol{color:#ffc18a}
-@media(max-width:600px){.beginner-guide>b{padding-right:0}.guide-close{position:static;float:right}}
-
-
-/* Kategorie biblioteki bloczków */
-.category-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 16px}.category-tab{border:1px solid var(--line,#334155);background:rgba(255,255,255,.04);color:inherit;border-radius:999px;padding:6px 10px;font-size:11px;cursor:pointer}.category-tab.active{background:rgba(99,102,241,.18);border-color:#818cf8;color:inherit;font-weight:700}
-
-
-/* Dowolnie rozmieszczane bloczki i wizualne połączenia */
-.canvas{padding:16px;min-width:0;overflow:hidden}.canvas-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}.canvas-tool{border:1px solid #40516b;background:#18263c;color:#b9c9df;border-radius:7px;padding:7px 10px;font-size:10px;cursor:pointer}.board-scroll{overflow:auto;max-height:760px;border:1px solid #263851;border-radius:12px;background-color:#0b1425;background-image:radial-gradient(#34415a 1px,transparent 1px);background-size:20px 20px;touch-action:pan-x pan-y}.node-board{position:relative;width:1600px;height:1100px;touch-action:pan-x pan-y}.node-wires{position:absolute;inset:0;pointer-events:none;z-index:1}.node-block{position:absolute;margin-left:0;margin-top:0;z-index:2;width:250px;min-width:250px;max-width:250px;min-height:110px;margin:0;touch-action:none;user-select:none;cursor:grab}.node-block:active{cursor:grabbing}.node-block strong{overflow-wrap:anywhere;white-space:pre-wrap;max-height:44px;overflow:hidden}.node-block.connect-source{outline:2px solid #70d9ce;outline-offset:4px}.node-actions{display:flex;gap:6px;margin-top:10px}.node-actions button{border:1px solid #60748e;border-radius:6px;background:#1a3045;color:#dcecff;padding:5px 8px;font-size:10px;cursor:pointer}.node-actions button:hover,.canvas-tool:hover{border-color:#70d9ce;color:#fff}.canvas .beginner-guide{margin-bottom:14px}.canvas-hint{font-size:9px;color:#91a5bf}@media(max-width:850px){.canvas{padding:10px}.board-scroll{max-height:620px}}
-
-.node-block{touch-action:none;user-select:none;-webkit-user-select:none}
-.node-block button{touch-action:manipulation}
-.board-scroll{overscroll-behavior:contain}
-.node-actions{flex-wrap:wrap}
-.node-actions button{white-space:nowrap}
-
-
-/* Professional Ticket System workspace */
-.ticket-studio{padding:24px;display:grid;gap:18px;background:#0b1524;color:#e8f0fb;min-height:600px}
-.ticket-hero{display:flex;align-items:center;gap:16px;padding:22px;border:1px solid #263d58;border-radius:16px;background:linear-gradient(120deg,#13283d,#101c30 65%,#182b42)}
-.ticket-hero-icon{width:58px;height:58px;border-radius:15px;display:grid;place-items:center;background:#1e4b59;color:#75e0d1;flex:none}
-.ticket-hero-copy{flex:1}.ticket-hero-copy h2{font-size:25px;margin:4px 0}.ticket-hero-copy p,.ticket-section-head p{margin:0;color:#9eb1c8;font-size:13px;line-height:1.55}
-.ticket-state{font-size:11px;border:1px solid #53677e;border-radius:30px;padding:8px 12px;color:#b8c6d6;white-space:nowrap}.ticket-state span{display:inline-block;width:7px;height:7px;border-radius:50%;background:#7d8ca0;margin-right:7px}.ticket-state.is-on{border-color:#267c6d;color:#8ce8d7}.ticket-state.is-on span{background:#54d7bd;box-shadow:0 0 10px #54d7bd}
-.ticket-section{border:1px solid #26394f;border-radius:14px;padding:20px;background:#101d2e}.ticket-section-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:18px}.ticket-section-head h3{margin:5px 0 4px;font-size:17px}.ticket-step{font-size:9px;letter-spacing:1.5px;color:#6fd9cb;font-weight:800}.ticket-switch{display:flex;align-items:center;gap:9px;font-size:11px;color:#b6c8da;cursor:pointer}.ticket-switch input{accent-color:#58cdbb;width:17px;height:17px}
-.ticket-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.ticket-grid label,.ticket-category-row label{display:grid;gap:7px;font-size:11px;font-weight:700;color:#d4e0ed}.ticket-grid label small{font-weight:400;color:#8196ad;line-height:1.4}.ticket-grid input,.ticket-grid textarea,.ticket-category-row input{width:100%;border:1px solid #344b64;background:#0b1727;color:#e7f1fc;border-radius:8px;padding:10px 11px;font:inherit;outline:none}.ticket-grid input:focus,.ticket-grid textarea:focus,.ticket-category-row input:focus{border-color:#63d5c6}.ticket-wide{grid-column:1/-1}.ticket-tip{display:flex;gap:10px;align-items:flex-start;padding:12px;margin-top:16px;border-radius:9px;background:#142b38;color:#9dc9ca;font-size:11px;line-height:1.5}.ticket-tip svg{flex:none;color:#72daca}
-.ticket-preview-tag{font-size:9px;letter-spacing:1px;color:#8ba3bb;display:flex;align-items:center;gap:6px}.ticket-discord-preview{display:flex;gap:10px;margin-top:18px;padding:14px;border-radius:10px;background:#0b1421}.ticket-preview-avatar{width:32px;height:32px;border-radius:50%;background:#25475c;color:#8be2d5;display:grid;place-items:center;flex:none}.ticket-preview-message{flex:1;font-size:12px}.ticket-preview-message>b{color:#fff}.ticket-preview-message b small{font-size:8px;background:#5364b4;padding:2px 4px;border-radius:3px;margin-left:4px}.ticket-embed-preview{margin-top:7px;border-left:3px solid #5ccbbb;border-radius:4px;background:#182638;padding:12px;max-width:460px}.ticket-embed-preview strong{font-size:14px}.ticket-embed-preview p{font-size:11px;color:#a8b8ca;margin:6px 0 12px}.ticket-preview-button{display:inline-flex;align-items:center;gap:7px;border-radius:6px;padding:7px 10px;background:#3c9b8e;color:white;font-size:10px}
-.ticket-add-category{display:flex;align-items:center;gap:6px;border:1px solid #356e6c;border-radius:8px;background:#163b43;color:#9be6d8;padding:8px 11px;font-size:11px;cursor:pointer}.ticket-add-category:disabled{opacity:.4}.ticket-category-list{display:grid;gap:9px}.ticket-category-row{display:grid;grid-template-columns:38px 85px minmax(120px,1fr) minmax(120px,1.3fr) 34px;gap:10px;align-items:end;padding:12px;border:1px solid #2a4057;border-radius:10px;background:#0d1929}.ticket-category-emoji{width:34px;height:34px;display:grid;place-items:center;background:#1c3147;border-radius:8px;font-size:18px}.ticket-category-row label{font-size:10px}.ticket-category-row button{height:34px;border:1px solid #63424c;border-radius:7px;background:#321f2a;color:#f19ba5;cursor:pointer}.ticket-category-row button:disabled{opacity:.3}
-.ticket-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ticket-options label{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid #2c4158;border-radius:10px;cursor:pointer}.ticket-option-icon{width:34px;height:34px;border-radius:9px;background:#1b3448;color:#75daca;display:grid;place-items:center;flex:none}.ticket-options label span:nth-child(2){flex:1}.ticket-options b{display:block;font-size:11px}.ticket-options small{display:block;color:#8fa4ba;font-size:10px;line-height:1.45;margin-top:4px}.ticket-options input{accent-color:#58cdbb;width:17px;height:17px}
-.ticket-savebar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 16px;border:1px solid #285d59;border-radius:11px;background:#102d32}.ticket-savebar>div{display:flex;align-items:center;gap:9px;color:#9bcac5;font-size:11px}.ticket-savebar>div svg{flex:none;color:#6dd9c8}.ticket-savebar button{display:flex;align-items:center;gap:8px;border:0;border-radius:8px;padding:11px 15px;background:#4bc5b3;color:#082521;font-weight:800;font-size:11px;cursor:pointer;white-space:nowrap}.ticket-savebar button:disabled{opacity:.6;cursor:wait}.ticket-empty{padding:40px;text-align:center;border:1px dashed #38516a;border-radius:12px;color:#9cb0c5;display:grid;justify-items:center;gap:12px}
-@media(max-width:850px){.ticket-studio{padding:12px}.ticket-hero{flex-wrap:wrap}.ticket-state{margin-left:74px}.ticket-grid,.ticket-options{grid-template-columns:1fr}.ticket-category-row{grid-template-columns:34px 1fr 1fr 34px}.ticket-category-row label:nth-of-type(3){grid-column:2/4}.ticket-savebar{align-items:flex-start;flex-direction:column}.ticket-savebar button{width:100%;justify-content:center}}
-
-.ticket-directory-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;margin-bottom:14px;border:1px solid #2c465c;border-radius:10px;background:#0d1a2a}
-.ticket-directory-toolbar b{display:block;font-size:12px;color:#dce9f5}.ticket-directory-toolbar small{display:block;margin-top:4px;color:#91a7bc;font-size:10px}
-.ticket-grid select{width:100%;border:1px solid #344b64;background:#0b1727;color:#e7f1fc;border-radius:8px;padding:11px;font:inherit;outline:none;min-height:40px}
-.ticket-grid select:focus{border-color:#63d5c6}.ticket-grid select:disabled{opacity:.45;cursor:not-allowed}
-@media(max-width:600px){.ticket-directory-toolbar{align-items:flex-start;flex-direction:column}.ticket-directory-toolbar button{width:100%;justify-content:center}}
-
-/* Separate catalog for ready-made integrations and automations */
-.workspace.features-mode{grid-template-columns:minmax(0,1fr)}
-.workspace.features-mode>.sidebar,.workspace.features-mode>.properties{display:none}
-.workspace.features-mode .panel-foot{display:none}
-.workspace.features-mode .panel-head h2{color:var(--cyan)}
-.ready-features{flex:1;padding:26px;background:radial-gradient(ellipse at 85% 0%,#1d3550 0,transparent 45%),#0e1729}
-.ready-intro{max-width:760px;margin-bottom:22px}
-.ready-intro h3{font-size:25px;margin:9px 0;color:#f1f5ff}
-.ready-intro p{font-size:12px;line-height:1.7;color:#9ba8bf;margin:0}
-.ready-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
-.ready-card{display:flex;flex-direction:column;align-items:flex-start;min-height:290px;padding:19px;border:1px solid #30445e;border-radius:14px;background:linear-gradient(155deg,#17263d,#111c30);box-shadow:0 12px 30px #0002}
-.ready-card-icon{display:grid;place-items:center;width:43px;height:43px;border-radius:12px;background:#243a52;font-size:22px;margin-bottom:15px}
-.ready-tag{font:9px 'DM Mono',monospace;letter-spacing:1.2px;color:var(--cyan)}
-.ready-card h3{font-size:16px;margin:9px 0 7px}
-.ready-card>p{font-size:11px;line-height:1.6;color:#a6b3c8;margin:0 0 13px}
-.ready-help{font-size:10px;line-height:1.7;color:#a8b7cc;background:#0b1425;border:1px solid #283951;border-radius:9px;padding:10px;width:100%;margin-top:auto;margin-bottom:14px}
-.ready-help b{color:#dce7f8}.ready-help code{color:var(--cyan);overflow-wrap:anywhere}
-.ready-add{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;border:0;border-radius:8px;padding:10px 12px;background:var(--cyan);color:#071b20;font-weight:800;font-size:11px;cursor:pointer}
-.ready-add:hover{filter:brightness(1.08)}
-.ready-note{font-size:10px;line-height:1.7;color:#9aa8be;border:1px solid #34445e;border-radius:9px;padding:12px;margin-top:18px;background:#121f33}
-.ready-note b{color:#e1eaff}
-@media(max-width:560px){.ready-features{padding:18px}.ready-intro h3{font-size:21px}}
-
-.ready-studio{padding:24px;display:grid;gap:18px;color:var(--text,#eaf2f7)}
-.ready-studio-hero{display:flex;align-items:center;gap:16px;padding:22px;border:1px solid rgba(112,217,206,.22);border-radius:18px;background:linear-gradient(120deg,rgba(43,168,155,.13),rgba(22,35,52,.35))}
-.ready-studio-symbol,.ready-config-icon{width:48px;height:48px;display:grid;place-items:center;border-radius:14px;background:rgba(112,217,206,.13);color:#70d9ce;flex:none}
-.ready-studio-hero h2{margin:5px 0;font-size:25px}.ready-studio-hero p,.ready-config-head p{margin:0;color:#9eafbf;font-size:13px}
-.ready-studio-hero>button,.ready-studio-save button{margin-left:auto;display:flex;align-items:center;gap:8px;border:0;border-radius:10px;padding:11px 15px;background:#70d9ce;color:#10212a;font-weight:800;cursor:pointer}
-.ready-config-card{padding:22px;border:1px solid rgba(150,177,197,.16);border-radius:16px;background:rgba(13,25,39,.7)}
-.ready-config-head{display:flex;align-items:center;gap:14px;margin-bottom:20px}.ready-config-head>div:nth-child(2){flex:1}.ready-config-head>div:nth-child(2)>span{font-size:10px;letter-spacing:1.5px;color:#70d9ce;font-weight:800}.ready-config-head h3{margin:4px 0 5px;font-size:19px}
-.ready-toggle{display:flex;align-items:center;gap:8px;font-size:12px;color:#b8c8d4}.ready-toggle input{accent-color:#70d9ce;width:17px;height:17px}
-.ready-config-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.ready-config-grid label{display:grid;gap:7px;color:#c5d3df;font-size:12px;font-weight:700}.ready-config-grid .wide{grid-column:1/-1}
-.ready-config-grid input,.ready-config-grid select,.ready-config-grid textarea{width:100%;padding:11px 12px;border:1px solid rgba(150,177,197,.22);border-radius:9px;background:#0b1725;color:#edf5fa;font:inherit;min-width:0}
-.ready-config-grid small{color:#8ea3b5;font-weight:400}.ready-studio-save{display:flex;align-items:center;gap:16px;padding:14px 0;border-top:1px solid rgba(150,177,197,.16);font-size:12px;color:#a8bac9}.ready-studio-save span{flex:1}.ready-studio-foot,.ready-studio-empty{color:#91a5b7;font-size:12px}.ready-studio-empty{padding:30px;text-align:center;border:1px dashed rgba(150,177,197,.25);border-radius:14px}
-@media(max-width:700px){.ready-studio{padding:14px}.ready-studio-hero{flex-wrap:wrap}.ready-studio-hero>button{margin-left:0}.ready-config-head{flex-wrap:wrap}.ready-config-grid{grid-template-columns:1fr}.ready-config-grid .wide{grid-column:auto}.ready-studio-save{align-items:stretch;flex-direction:column}.ready-studio-save button{margin-left:0;justify-content:center}}
-
-.ready-extra-intro{padding:8px 2px 0}.ready-extra-intro h3{margin:5px 0;font-size:20px}.ready-extra-intro p{margin:4px 0;color:#9eafbf;font-size:13px}.ready-extra-intro .ready-intent-note{padding:10px 12px;border:1px solid rgba(240,179,110,.25);border-radius:9px;background:rgba(240,179,110,.07);color:#e6c18f;font-size:12px}
-
-
-/* Server-first ready-feature navigation */
-.ready-server-picker{padding:18px 20px;border:1px solid rgba(112,217,206,.3);border-radius:14px;background:rgba(43,168,155,.08)}
-.ready-server-picker label{display:grid;gap:8px;color:#70d9ce;font-size:11px;font-weight:800;letter-spacing:1px}
-.ready-server-picker select{max-width:520px;width:100%;padding:12px;border:1px solid rgba(112,217,206,.35);border-radius:9px;background:#0b1725;color:#edf5fa;font:inherit;letter-spacing:normal}
-.ready-server-picker p{margin:8px 0 0;color:#9eafbf;font-size:12px}
-.ready-feature-open{margin:0 0 14px;padding:9px 13px;border:1px solid rgba(112,217,206,.3);border-radius:9px;background:rgba(112,217,206,.08);color:#70d9ce;font-weight:800;cursor:pointer}
-.ready-feature-title{width:100%;display:flex;align-items:center;gap:14px;padding:0;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer}
-.ready-feature-title>div:nth-child(2){flex:1}
-.ready-feature-title>div:nth-child(2)>span{font-size:10px;letter-spacing:1.5px;color:#70d9ce;font-weight:800}
-.ready-feature-title h3{margin:4px 0 5px;font-size:19px}
-.ready-feature-title p{margin:0;color:#9eafbf;font-size:13px}
-.ready-feature-title>b{color:#70d9ce;font-size:12px;white-space:nowrap}
-.ready-feature-card>.ready-toggle{margin:0 0 16px}
-
-
-/* Administrator panel */
-.admin-studio{padding:22px;max-height:calc(100vh - 230px);overflow:auto;color:#edf5fa}
-.admin-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:18px}
-.admin-heading h2{display:flex;align-items:center;gap:9px;margin:6px 0;font-size:23px}
-.admin-heading p{margin:0;color:#9eafbf;font-size:13px}
-.admin-refresh,.admin-actions button{display:inline-flex;align-items:center;gap:7px;padding:9px 12px;border:1px solid rgba(112,217,206,.25);border-radius:8px;background:#102235;color:#dcebf4;cursor:pointer;font:inherit;font-size:12px}
-.admin-summary{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:14px;margin-bottom:16px;border:1px solid #263d52;border-radius:10px;background:#0d1b2a}
-.admin-summary strong{font-size:21px;color:#70d9ce}.admin-summary span{font-size:12px;color:#9eafbf;margin-right:14px}
-.admin-user{padding:16px;margin:12px 0;border:1px solid #263d52;border-radius:11px;background:#0d1b2a}
-.admin-user-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
-.admin-user h3{margin:0 0 5px;font-size:15px}.admin-user small{display:block;color:#9eafbf;font-size:11px}
-.admin-tags{display:flex;gap:6px;margin-top:8px}.admin-tags span{padding:3px 7px;border-radius:5px;background:#163d45;color:#70d9ce;font-size:10px}.admin-tags .banned-tag{background:#48252c;color:#ff9b9b}
-.admin-actions{display:flex;gap:7px;flex-wrap:wrap}.admin-actions .ban-action{border-color:#713b43;color:#ffaaaa}.admin-actions .unban-action{border-color:#356a5e;color:#8ce0c7}
-.admin-reason{width:100%;margin:12px 0;padding:9px 10px;border:1px solid #263d52;border-radius:7px;background:#091522;color:#edf5fa;font:inherit;font-size:12px}
-.admin-ban-reason{color:#ffaaaa;font-size:12px}
-.admin-projects{margin-top:12px;padding-top:12px;border-top:1px solid #263d52}.admin-projects>b{display:flex;align-items:center;gap:7px;margin-bottom:8px;font-size:12px}
-.admin-project{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid rgba(38,61,82,.6)}.admin-project strong{font-size:12px}.admin-project small{margin-top:3px}
-.admin-online,.admin-offline{display:flex;align-items:center;gap:5px;align-self:center;font-size:11px;color:#9eafbf}.admin-online{color:#70d9ce}
-.admin-notice{padding:9px 12px;border:1px solid #356a5e;border-radius:8px;color:#8ce0c7;font-size:12px}
-.admin-banned-page{max-width:620px;margin:12vh auto;padding:36px;border:1px solid #713b43;border-radius:14px;background:#0d1b2a}.admin-banned-page h1{font-size:30px}.admin-banned-page p{color:#b6c5d2;line-height:1.6}.admin-banned-page a{color:#70d9ce}
-@media(max-width:760px){.admin-studio{padding:12px;max-height:none}.admin-user-top,.admin-project{flex-direction:column}.admin-actions{margin-top:10px}.admin-summary{gap:6px}}
-
-.admin-actions .admin-profile-toggle,.admin-actions .admin-view-button{border-color:#45647b;color:#b9d8e8}
-.admin-actions .admin-view-button{border-color:#356a5e;color:#8ce0c7}
-.admin-expanded-profile{margin-top:14px;padding:13px;border:1px solid #263d52;border-radius:9px;background:#091522}
-.admin-expanded-profile>div:first-child{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:11px;color:#a9bac8}
-.admin-expanded-profile>div:first-child b{width:100%;color:#edf5fa;font-size:12px}
-.admin-view-mode{margin:0 0 18px;padding:16px;border:1px solid #3a766f;border-radius:12px;background:linear-gradient(145deg,#102b35,#0d1b2a)}
-.admin-view-banner{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
-.admin-view-eyebrow{display:flex;align-items:center;gap:6px;color:#70d9ce;font-size:10px;font-weight:800;letter-spacing:.1em}
-.admin-view-banner h3{margin:8px 0 4px;font-size:19px}
-.admin-view-banner p{margin:0;color:#a9bac8;font-size:12px;line-height:1.5}
-.admin-view-banner button{display:inline-flex;align-items:center;gap:7px;flex-shrink:0;padding:10px 12px;border:1px solid #70d9ce;border-radius:8px;background:#173c42;color:#c9fff3;cursor:pointer;font:inherit;font-size:12px}
-.admin-view-stats{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}
-.admin-view-stats>div{min-width:110px;padding:10px 13px;border:1px solid #294b57;border-radius:8px;background:#0b202b}
-.admin-view-stats strong,.admin-view-stats span{display:block}.admin-view-stats strong{font-size:20px;color:#70d9ce}.admin-view-stats span{font-size:10px;color:#a9bac8}
-.admin-view-details{display:flex;gap:8px 18px;flex-wrap:wrap;padding:12px 0;border-top:1px solid #294b57;border-bottom:1px solid #294b57;font-size:11px;color:#b9c9d4}
-.admin-view-details b{width:100%;color:#edf5fa;font-size:12px}
-.admin-view-projects{margin-top:14px}.admin-view-projects>b{display:flex;align-items:center;gap:7px;font-size:13px}
-.admin-view-projects>p{font-size:12px;color:#a9bac8}
-.admin-view-project{margin-top:10px;padding:12px;border:1px solid #294b57;border-radius:9px;background:#0a1a27}
-.admin-view-project-head,.admin-view-bot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.admin-view-project-head strong{font-size:13px}.admin-view-project-head span{font-size:11px;color:#70d9ce}
-.admin-view-project-meta{display:flex;gap:6px 16px;flex-wrap:wrap;margin:9px 0;color:#a9bac8;font-size:11px}
-.admin-view-bot{justify-content:flex-start;padding-top:9px;border-top:1px solid #263d52;color:#c5d5df;font-size:11px}
-@media(max-width:760px){.admin-view-banner{flex-direction:column}.admin-view-banner button{width:100%;justify-content:center}.admin-view-project-head,.admin-view-bot{align-items:flex-start;flex-direction:column}}
-
-.admin-full-preview-bar{position:sticky;top:0;z-index:1000;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 22px;border-bottom:1px solid #39766f;background:#102b35;color:#eaf8f6;box-shadow:0 8px 24px rgba(0,0,0,.24)}
-.admin-full-preview-bar>div{display:flex;flex-direction:column;gap:3px}.admin-full-preview-bar strong{font-size:13px}.admin-full-preview-bar span{font-size:11px;color:#a8c9c7}
-.admin-full-preview-bar button{display:inline-flex;align-items:center;justify-content:center;padding:9px 14px;border:1px solid #70d9ce;border-radius:8px;background:#173f43;color:#d4fff8;font-weight:700;cursor:pointer}
-.workspace.admin-readonly-preview .node-block{cursor:default}
-.workspace.admin-readonly-preview .bot-settings input,.workspace.admin-readonly-preview .bot-settings select,.workspace.admin-readonly-preview .bot-settings textarea{pointer-events:none;opacity:.65}
-
-.workspace.admin-readonly-preview .sidebar .block-add,.workspace.admin-readonly-preview .properties input,.workspace.admin-readonly-preview .properties textarea,.workspace.admin-readonly-preview .properties select,.workspace.admin-readonly-preview .properties .delete,.workspace.admin-readonly-preview .node-actions,.workspace.admin-readonly-preview .canvas-toolbar button,.workspace.admin-readonly-preview .panel-foot .run{pointer-events:none;opacity:.55}
-.workspace.admin-readonly-preview .properties .bot-actions button,.workspace.admin-readonly-preview .properties .token-save{pointer-events:none;opacity:.55}
-.workspace.admin-readonly-preview .ticket-studio input,.workspace.admin-readonly-preview .ticket-studio textarea,.workspace.admin-readonly-preview .ticket-studio select,.workspace.admin-readonly-preview .ticket-studio button{pointer-events:none;opacity:.65}
-.workspace.admin-readonly-preview .ready-studio input,.workspace.admin-readonly-preview .ready-studio textarea{pointer-events:none;opacity:.65}
-.workspace.admin-readonly-preview .ready-studio select:not(.ready-server-picker select){pointer-events:none;opacity:.65}
-.workspace.admin-readonly-preview .ready-studio button{pointer-events:none;opacity:.65}
-.workspace.admin-readonly-preview .ready-studio .ready-feature-open,.workspace.admin-readonly-preview .ready-studio .ready-feature-title{pointer-events:auto;opacity:1}
-.workspace.admin-readonly-preview .ready-studio .ready-studio-hero button,.workspace.admin-readonly-preview .ready-studio .ready-studio-save button{pointer-events:none;opacity:.5}
-.ticket-preview-readonly-note,.ready-studio-readonly-note{margin:0 0 14px;padding:10px 12px;border:1px solid #39766f;border-radius:8px;background:#102b35;color:#b9e8e1;font-size:12px}
-@media(max-width:760px){.admin-full-preview-bar{align-items:stretch;flex-direction:column;padding:10px 12px}.admin-full-preview-bar button{width:100%}}
-
-.project-bar.admin-readonly-preview input{pointer-events:none;opacity:.8}
-.project-bar.admin-readonly-preview select{pointer-events:auto}
+/* Hard read-only boundary for administrator account preview.
+   Only navigation controls remain interactive. */
+.workspace.admin-readonly-preview *{pointer-events:none!important}
+.workspace.admin-readonly-preview .tabs button,
+.workspace.admin-readonly-preview .category-tabs button,
+.workspace.admin-readonly-preview .node-block,
+.workspace.admin-readonly-preview .ready-feature-open,
+.workspace.admin-readonly-preview .ready-feature-title,
+.workspace.admin-readonly-preview .ready-server-picker select{pointer-events:auto!important}
+.workspace.admin-readonly-preview .node-block *{pointer-events:none!important}
+.workspace.admin-readonly-preview .ready-feature-open,
+.workspace.admin-readonly-preview .ready-feature-title{cursor:pointer}
+.workspace.admin-readonly-preview .ready-server-picker select{opacity:1!important}
+.workspace.admin-readonly-preview button:disabled,
+.workspace.admin-readonly-preview input:disabled,
+.workspace.admin-readonly-preview select:disabled,
+.workspace.admin-readonly-preview textarea:disabled{opacity:.55;cursor:not-allowed}
+.project-bar.admin-readonly-preview input{pointer-events:none!important;opacity:.7}
