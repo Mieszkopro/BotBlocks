@@ -176,10 +176,17 @@
 .admin-full-preview-bar{position:sticky;top:0;z-index:1000;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 22px;border-bottom:1px solid #39766f;background:#102b35;color:#eaf8f6;box-shadow:0 8px 24px rgba(0,0,0,.24)}
 .admin-full-preview-bar>div{display:flex;flex-direction:column;gap:3px}.admin-full-preview-bar strong{font-size:13px}.admin-full-preview-bar span{font-size:11px;color:#a8c9c7}
 .admin-full-preview-bar button{display:inline-flex;align-items:center;justify-content:center;padding:9px 14px;border:1px solid #70d9ce;border-radius:8px;background:#173f43;color:#d4fff8;font-weight:700;cursor:pointer}
-.workspace.admin-readonly-preview button,.workspace.admin-readonly-preview input,.workspace.admin-readonly-preview select,.workspace.admin-readonly-preview textarea{pointer-events:none}
 .workspace.admin-readonly-preview .node-block{cursor:default}
+.workspace.admin-readonly-preview .sidebar .block-add,.workspace.admin-readonly-preview .properties input,.workspace.admin-readonly-preview .properties textarea,.workspace.admin-readonly-preview .properties select,.workspace.admin-readonly-preview .properties .delete,.workspace.admin-readonly-preview .node-actions,.workspace.admin-readonly-preview .canvas-toolbar button,.workspace.admin-readonly-preview .panel-foot .run{pointer-events:none;opacity:.55}
+.workspace.admin-readonly-preview .properties .bot-actions button,.workspace.admin-readonly-preview .properties .token-save{pointer-events:none;opacity:.55}
+.workspace.admin-readonly-preview .ticket-studio input,.workspace.admin-readonly-preview .ticket-studio textarea,.workspace.admin-readonly-preview .ticket-studio select,.workspace.admin-readonly-preview .ticket-studio button{pointer-events:none;opacity:.65}
+.workspace.admin-readonly-preview .ready-studio input,.workspace.admin-readonly-preview .ready-studio textarea{pointer-events:none;opacity:.65}
+.workspace.admin-readonly-preview .ready-studio select:not(.ready-server-picker select){pointer-events:none;opacity:.65}
+.workspace.admin-readonly-preview .ready-studio button{pointer-events:none;opacity:.65}
+.workspace.admin-readonly-preview .ready-studio .ready-feature-open,.workspace.admin-readonly-preview .ready-studio .ready-feature-title{pointer-events:auto;opacity:1}
+.workspace.admin-readonly-preview .ready-studio .ready-studio-hero button,.workspace.admin-readonly-preview .ready-studio .ready-studio-save button{pointer-events:none;opacity:.5}
 .ticket-preview-readonly-note,.ready-studio-readonly-note{margin:0 0 14px;padding:10px 12px;border:1px solid #39766f;border-radius:8px;background:#102b35;color:#b9e8e1;font-size:12px}
 @media(max-width:760px){.admin-full-preview-bar{align-items:stretch;flex-direction:column;padding:10px 12px}.admin-full-preview-bar button{width:100%}}
 
-.project-bar.admin-readonly-preview input,.project-bar.admin-readonly-preview select{pointer-events:none;opacity:.8}
-.workspace.admin-readonly-preview .node-board{pointer-events:none}
+.project-bar.admin-readonly-preview input{pointer-events:none;opacity:.8}
+.project-bar.admin-readonly-preview select{pointer-events:auto}
