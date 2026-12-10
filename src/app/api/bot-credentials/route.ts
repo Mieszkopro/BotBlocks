@@ -28,7 +28,7 @@ export async function GET(request: Request) {
 
   const { data, error } = await supabase.from('bot_credentials')
     .select('project_id,bot_username,enabled,runtime_status,runtime_message,last_seen_at')
-    .eq('project_id', projectId).maybeSingle();
+    .eq('project_id', projectId).eq('user_id', user.id).maybeSingle();
   if (error) return NextResponse.json({ error: 'Nie udało się pobrać statusu bota.' }, { status: 500 });
   return NextResponse.json({ credential: data });
 }
