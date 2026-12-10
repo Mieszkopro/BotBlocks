@@ -85,7 +85,7 @@ function isObject(value: any): value is Record<string, any> {
 }
 function valid(value: any) {
   if (!isObject(value)) return false;
-  const config = { ...empty, ...value };
+  const config: Record<string, any> = { ...empty, ...value };
   for (const key of Object.keys(empty)) {
     const item = config[key];
     if (!isObject(item) || typeof item.enabled !== 'boolean' || typeof item.guildId !== 'string' || item.guildId.length > 32) return false;
