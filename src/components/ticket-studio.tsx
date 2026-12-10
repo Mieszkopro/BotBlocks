@@ -71,7 +71,7 @@ export default function TicketStudio({ projectId, userEmail }: { projectId: stri
         <div className="ticket-section-head"><div><span className="ticket-step">02 / PANEL</span><h3>Wygląd centrum pomocy</h3><p>Treść panelu, który zobaczą użytkownicy na Discordzie.</p></div><div className="ticket-preview-tag"><Bot size={14}/> PODGLĄD</div></div>
         <div className="ticket-grid">
           <label>Tytuł panelu<input maxLength={256} value={config.panelTitle} onChange={e=>patch({panelTitle:e.target.value})}/></label>
-          <label>Tekst przycisku<input maxLength={80} value={config.buttonLabel} onChange={e=>patch({buttonLabel:e.target.value})}/></label>
+          <label>Tekst selektora<input maxLength={80} value={config.buttonLabel} onChange={e=>patch({buttonLabel:e.target.value})}/></label>
           <label className="ticket-wide">Opis panelu<textarea rows={3} maxLength={1000} value={config.panelDescription} onChange={e=>patch({panelDescription:e.target.value})}/></label>
           <label className="ticket-wide">Wiadomość powitalna w nowym tickecie<textarea rows={3} maxLength={1000} value={config.welcomeMessage} onChange={e=>patch({welcomeMessage:e.target.value})}/><small>Możesz użyć zmiennych {'{user}'} oraz {'{username}'}.</small></label>
         </div>
