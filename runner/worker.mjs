@@ -173,6 +173,37 @@ function ticketText(value, interaction) {
   return String(value ?? '').replaceAll('{user}', user.toString()).replaceAll('{username}', user.username);
 }
 
+
+async function syncTicketGuildDirectory(entry, project) {
+  if (!entry.client.isReady()) return;
+  const guilds = [];
+  for (const guild of entry.client.guilds.cache.values()) {
+    await guild.channels.fetch().catch(() => null);
+    await guild.roles.fetch().catch(() => null);
+    const channels = [...guild.channels.cache.values()]
+      .filter((channel) => channel.type === ChannelType.GuildText || channel.type === ChannelType.GuildAnnouncement || channel.type === ChannelType.GuildCategory)
+      .map((channel) => ({ id: channel.id, name: channel.name, type: channel.type }));
+    const roles = [...guild.roles.cache.values()]
+      .filter((role) => role.id !== guild.id && !role.managed)
+      .map((role) => ({ id: role.id, name: role.name, position: role.position }))
+      .sort((a, b) => b.position - a.position);
+    guilds.push({ id: guild.id, name: guild.name, channels, roles });
+  }
+  guilds.sort((a, b) => a.name.localeCompare(b.name));
+  const cache = { guilds, updatedAt: new Date().toISOString() };
+  const fingerprint = createHash('sha256').update(JSON.stringify(guilds)).digest('hex');
+  if (entry.ticketDirectoryFingerprint === fingerprint) return;
+  const { error } = await supabase.from('bot_projects')
+    .update({ ticket_discord_cache: cache })
+    .eq('id', project.id);
+  if (error) {
+    console.error('[worker] failed to sync Discord server directory:', error.message);
+    return;
+  }
+  entry.ticketDirectoryFingerprint = fingerprint;
+  console.log('[worker] Discord server directory synchronized:', project.id, guilds.length);
+}
+
 async function syncTicketPanel(entry, project) {
   const config = project.ticket_config ?? {};
   entry.ticketConfig = config;
@@ -293,6 +324,7 @@ async function startBot(credential, project) {
     // Heartbeat: also repairs a stale `starting` status if the ready event was missed.
     if (current.client.isReady()) {
       await setStatus(credential.id, 'online', profileMessage);
+      await syncTicketGuildDirectory(current, project);
       await syncTicketPanel(current, project);
     } else {
       await setStatus(credential.id, 'starting', 'Łączenie z Discord…');
@@ -305,7 +337,7 @@ async function startBot(credential, project) {
     intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent],
     partials: [Partials.Channel],
   });
-  const entry = { client, fingerprint, blocks, ticketConfig: project.ticket_config ?? {}, ticketPanelFingerprint: null, credentialId: credential.id, profileFingerprint: null, pendingProfileFingerprint: null, profileRetryAt: 0, avatarUrl: '' };
+  const entry = { client, fingerprint, blocks, ticketConfig: project.ticket_config ?? {}, ticketPanelFingerprint: null, ticketDirectoryFingerprint: null, credentialId: credential.id, profileFingerprint: null, pendingProfileFingerprint: null, profileRetryAt: 0, avatarUrl: '' };
   running.set(credential.id, entry);
 
   client.once('clientReady', () => {
@@ -313,6 +345,7 @@ async function startBot(credential, project) {
     console.log(`[worker] online: ${client.user?.tag ?? credential.bot_username} / ${credential.project_id}`);
     void setStatus(credential.id, 'online', `Połączono jako ${client.user?.tag ?? credential.bot_username}.`);
     void syncProfile(entry, project).then((message) => setStatus(credential.id, 'online', message));
+    void syncTicketGuildDirectory(entry, project).catch((error) => console.error('[worker] directory sync failed:', error instanceof Error ? error.message : 'unknown error'));
     void syncTicketPanel(entry, project).catch((error) => console.error('[worker] ticket panel sync failed:', error instanceof Error ? error.message : 'unknown error'));
   });
 
