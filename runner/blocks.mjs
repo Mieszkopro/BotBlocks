@@ -1,8 +1,13 @@
-const BLOCK_ALIASES = {"extra_001":"reply","extra_002":"reply","extra_003":"dm","extra_004":"random_reply","extra_005":"reply","extra_006":"reply","extra_007":"reply","extra_008":"reply","extra_009":"reply","extra_010":"dm","extra_011":"condition","extra_012":"condition","extra_013":"condition","extra_014":"condition","extra_015":"condition","extra_016":"delay","extra_017":"delay","extra_018":"delay","extra_019":"delay","extra_020":"delay","extra_021":"channel","extra_022":"channel","extra_023":"channel","extra_024":"channel","extra_025":"channel","extra_026":"reply","extra_027":"clear_messages","extra_028":"clear_messages","extra_029":"clear_messages","extra_030":"clear_messages","extra_031":"add_role","extra_032":"remove_role","extra_033":"add_role","extra_034":"remove_role","extra_035":"add_role","extra_036":"remove_role","extra_037":"add_role","extra_038":"remove_role","extra_039":"add_role","extra_040":"remove_role","extra_041":"timeout_member","extra_042":"timeout_member","extra_043":"timeout_member","extra_044":"timeout_member","extra_045":"kick_member","extra_046":"ban_member","extra_047":"clear_messages","extra_048":"clear_messages","extra_049":"delete_message","extra_050":"set_nickname","extra_051":"reaction","extra_052":"reaction","extra_053":"reaction","extra_054":"reaction","extra_055":"reaction","extra_056":"reaction","extra_057":"reaction","extra_058":"reaction","extra_059":"pin_message","extra_060":"unpin_message","extra_061":"dm","extra_062":"dm","extra_063":"dm","extra_064":"dm","extra_065":"set_nickname","extra_066":"add_role","extra_067":"remove_role","extra_068":"reply","extra_069":"reply","extra_070":"reply","extra_071":"reply","extra_072":"reply","extra_073":"reply","extra_074":"reply","extra_075":"reply","extra_076":"reply","extra_077":"random_reply","extra_078":"reaction","extra_079":"channel","extra_080":"reply","extra_081":"random_reply","extra_082":"random_reply","extra_083":"random_reply","extra_084":"random_reply","extra_085":"random_reply","extra_086":"random_reply","extra_087":"random_reply","extra_088":"reaction","extra_089":"random_reply","extra_090":"random_reply","extra_091":"delay","extra_092":"delay","extra_093":"delay","extra_094":"delay","extra_095":"delay","extra_096":"condition","extra_097":"condition","extra_098":"condition","extra_099":"condition","extra_100":"condition"};
+const SUPPORTED_BLOCKS = new Set([
+  'trigger','reply','condition','channel','delay','reaction','add_role','remove_role',
+  'delete_message','dm','random_reply','timeout_member','kick_member','ban_member',
+  'clear_messages','pin_message','unpin_message','set_nickname','mention_user',
+  'create_thread','lock_channel','unlock_channel','send_embed','server_info',
+]);
 
 export function normalizeBlocks(blocks) {
   return (Array.isArray(blocks) ? blocks : []).filter((block) =>
-    block && typeof block.kind === 'string' && typeof block.value === 'string'
+    block && SUPPORTED_BLOCKS.has(block.kind) && typeof block.value === 'string'
   );
 }
 
@@ -96,7 +101,7 @@ export async function executeCommand(blocks, message) {
 
   for (const block of actions) {
     const value = block.value.trim();
-    const kind = BLOCK_ALIASES[block.kind] ?? block.kind;
+    const kind = block.kind;
     if (kind === 'condition') continue;
     if (kind === 'channel') {
       const channel = await resolveChannel(message.guild, value);
