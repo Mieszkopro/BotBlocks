@@ -206,12 +206,16 @@ async function syncYouTubeNotifications(entry) {
       if (!videoId) continue;
       const previous = entry.youtubeLastVideoIds.get('ready-youtube');
       if (!previous || previous.channelId !== channelId) {
-        entry.youtubeLastVideoIds.set(block.id, { channelId, videoId });
+        entry.youtubeLastVideoIds.set('ready-youtube', { channelId, videoId });
         continue;
       }
       if (previous.videoId === videoId) continue;
       const channel = await entry.client.channels.fetch(discordChannelId).catch(() => null);
       if (!channel?.isTextBased() || typeof channel.send !== 'function') continue;
+      const customMessage = String(block.message || '🎬 Nowy film na YouTube: {title} {url}')
+        .replaceAll('{title}', title || 'Nowy film na YouTube')
+        .replaceAll('{url}', `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`)
+        .replaceAll('{channel}', author || 'YouTube');
       const embed = new EmbedBuilder()
         .setColor(0xff0033)
         .setTitle((title || 'Nowy film na YouTube').slice(0, 256))
@@ -219,7 +223,7 @@ async function syncYouTubeNotifications(entry) {
         .setDescription(`Na kanale **${(author || 'YouTube').slice(0, 100)}** pojawił się nowy materiał.\n[Obejrzyj film](https://www.youtube.com/watch?v=${encodeURIComponent(videoId)})`)
         .setFooter({ text: 'Powiadomienie YouTube • BotBlocks' });
       if (published && Number.isFinite(Date.parse(published))) embed.setTimestamp(new Date(published));
-      await channel.send({ embeds: [embed], allowedMentions: { parse: [] } });
+      await channel.send({ content: customMessage.slice(0, 2000), embeds: [embed], allowedMentions: { parse: [] } });
       entry.youtubeLastVideoIds.set(block.id, { channelId, videoId });
       console.log('[worker] YouTube upload announced:', block.id, videoId);
     } catch (error) {
