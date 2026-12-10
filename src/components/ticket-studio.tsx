@@ -4,8 +4,9 @@ import { useEffect, useState } from 'react';
 import { BadgeCheck, Bot, Check, CircleHelp, FileText, Plus, Save, ShieldCheck, Ticket, Trash2, Users, X } from 'lucide-react';
 
 type TicketCategory = { id: string; name: string; emoji: string; description: string };
+type TicketGuild = { id: string; name: string; channels: { id: string; name: string; type: number }[]; roles: { id: string; name: string; position: number }[] };
 type TicketConfig = {
-  enabled: boolean; panelChannelId: string; categoryChannelId: string; supportRoleId: string; logChannelId: string;
+  enabled: boolean; guildId: string; panelChannelId: string; categoryChannelId: string; supportRoleId: string; logChannelId: string;
   panelTitle: string; panelDescription: string; buttonLabel: string; welcomeMessage: string;
   transcriptEnabled: boolean; claimEnabled: boolean; categories: TicketCategory[];
 };
@@ -25,7 +26,10 @@ export default function TicketStudio({ projectId, userEmail }: { projectId: stri
   const [config, setConfig] = useState<TicketConfig>(defaults);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [notice, setNotice] = useState('');\n  const [guilds, setGuilds] = useState<TicketGuild[]>([]);\n  const [directoryUpdatedAt, setDirectoryUpdatedAt] = useState<string | null>(null);\n  const [refreshingDirectory, setRefreshingDirectory] = useState(false);
+  const [notice, setNotice] = useState('');
+  const [guilds, setGuilds] = useState<TicketGuild[]>([]);
+  const [directoryUpdatedAt, setDirectoryUpdatedAt] = useState<string | null>(null);
+  const [refreshingDirectory, setRefreshingDirectory] = useState(false);
   useEffect(() => {
     if (!projectId || !userEmail) { setConfig(defaults); return; }
     let alive = true;
@@ -36,7 +40,15 @@ export default function TicketStudio({ projectId, userEmail }: { projectId: stri
       .finally(() => { if (alive) setLoading(false); });
     return () => { alive = false; };
   }, [projectId, userEmail]);
-  const patch = (value: Partial<TicketConfig>) => setConfig(current => ({ ...current, ...value }));\n  const selectedGuild = guilds.find(guild => guild.id === config.guildId);\n  const textChannels = selectedGuild?.channels.filter(channel => channel.type === 0 || channel.type === 5) ?? [];\n  const categoryChannels = selectedGuild?.channels.filter(channel => channel.type === 4) ?? [];\n  async function refreshDirectory() {\n    if (!projectId) return; setRefreshingDirectory(true);\n    try { const response = await fetch('/api/tickets/config?projectId=' + encodeURIComponent(projectId), { cache: 'no-store' }); const data = await response.json(); if (!response.ok) throw new Error(data.error || 'Nie udało się odświeżyć listy.'); setGuilds(data.directory?.guilds ?? []); setDirectoryUpdatedAt(data.directory?.updatedAt ?? null); setNotice('Lista serwerów, kanałów i ról została odświeżona.'); }\n    catch (error) { setNotice(error instanceof Error ? error.message : 'Błąd odświeżania.'); } finally { setRefreshingDirectory(false); }\n  }
+  const patch = (value: Partial<TicketConfig>) => setConfig(current => ({ ...current, ...value }));
+  const selectedGuild = guilds.find(guild => guild.id === config.guildId);
+  const textChannels = selectedGuild?.channels.filter(channel => channel.type === 0 || channel.type === 5) ?? [];
+  const categoryChannels = selectedGuild?.channels.filter(channel => channel.type === 4) ?? [];
+  async function refreshDirectory() {
+    if (!projectId) return; setRefreshingDirectory(true);
+    try { const response = await fetch('/api/tickets/config?projectId=' + encodeURIComponent(projectId), { cache: 'no-store' }); const data = await response.json(); if (!response.ok) throw new Error(data.error || 'Nie udało się odświeżyć listy.'); setGuilds(data.directory?.guilds ?? []); setDirectoryUpdatedAt(data.directory?.updatedAt ?? null); setNotice('Lista serwerów, kanałów i ról została odświeżona.'); }
+    catch (error) { setNotice(error instanceof Error ? error.message : 'Błąd odświeżania.'); } finally { setRefreshingDirectory(false); }
+  }
   const updateCategory = (index: number, value: Partial<TicketCategory>) => patch({ categories: config.categories.map((item, i) => i === index ? { ...item, ...value } : item) });
   async function save() {
     if (!projectId) { setNotice('Najpierw zapisz projekt.'); return; }
