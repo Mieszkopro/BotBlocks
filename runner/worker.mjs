@@ -195,7 +195,7 @@ async function syncTicketPanel(entry, project) {
   if (!config.enabled) embed.setDescription('System ticketów jest obecnie wyłączony.\n\n' + embed.data.description);
   const menu = new StringSelectMenuBuilder()
     .setCustomId('bb_ticket_category')
-    .setPlaceholder('Wybierz kategorię zgłoszenia')
+    .setPlaceholder(String(config.buttonLabel || 'Wybierz kategorię zgłoszenia').slice(0, 150))
     .setMinValues(1).setMaxValues(1).setDisabled(!config.enabled)
     .addOptions(categories.map((item) => ({
       label: String(item.name || 'Ticket').slice(0, 100),
