@@ -3,7 +3,7 @@ import { lookup } from 'node:dns/promises';
 import { isIP } from 'node:net';
 import { createClient } from '@supabase/supabase-js';
 import { ActivityType, Client, GatewayIntentBits, Partials, ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType, EmbedBuilder, PermissionFlagsBits, StringSelectMenuBuilder, AttachmentBuilder } from 'discord.js';
-import { executeCommand } from './blocks.mjs';
+import { executeCommand, spamWindowKey, updateSpamWindow } from './blocks.mjs';
 
 const supabaseUrl = process.env.SUPABASE_URL;
 const serviceKey = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -36,6 +36,9 @@ function decryptToken(row) {
 }
 
 async function setStatus(id, status, message = null) {
+  const currentEntry = running.get(id);
+  const now = Date.now();
+  if (currentEntry?.lastStatus === status && now - (currentEntry.lastStatusWriteAt || 0) < 60_000) return;
   const update = {
     runtime_status: status,
     last_seen_at: new Date().toISOString(),
@@ -46,6 +49,7 @@ async function setStatus(id, status, message = null) {
     .eq('id', id).select('id').maybeSingle();
   if (error) { console.error('[worker] status update failed:', error.message); return; }
   if (!data) console.error('[worker] status update matched no credential:', id);
+  else if (currentEntry) { currentEntry.lastStatus = status; currentEntry.lastStatusWriteAt = now; }
 }
 
 
@@ -264,7 +268,8 @@ async function syncReadyFeatureSettings(entry) {
 }
 
 async function syncTicketGuildDirectory(entry, project) {
-  if (!entry.client.isReady()) return;
+  if (!entry.client.isReady() || Date.now() < (entry.ticketDirectoryNextSyncAt || 0)) return;
+  entry.ticketDirectoryNextSyncAt = Date.now() + 5 * 60 * 1000;
   const guilds = [];
   for (const guild of entry.client.guilds.cache.values()) {
     await guild.channels.fetch().catch(() => null);
@@ -465,9 +470,10 @@ async function handleExtraMessage(entry,message) {
   const spam=c.antiSpam;
   if(spam?.enabled&&sameChannel(spam)&&!message.member?.permissions?.has(PermissionFlagsBits.ManageMessages)) {
     entry.spamWindows??=new Map();
-    const now=Date.now(), prior=(entry.spamWindows.get(message.author.id)||[]).filter(t=>now-t<Number(spam.windowSeconds)*1000);
-    prior.push(now); entry.spamWindows.set(spamKey,prior);
-    if(prior.length>=Number(spam.maxMessages||5)) {
+    const now=Date.now();
+    const spamKey=spamWindowKey(message.guild.id,message.channel.id,message.author.id);
+    const count=updateSpamWindow(entry.spamWindows,spamKey,now,Math.max(1000,Number(spam.windowSeconds)||5)*1000);
+    if(count>=Math.max(2,Number(spam.maxMessages)||5)) {
       entry.spamWindows.delete(spamKey);
       if(message.member?.moderatable) await message.member.timeout(Number(spam.timeoutMinutes||5)*60*1000,'BotBlocks anti-spam').catch(()=>null);
       await message.delete().catch(()=>null); return;
@@ -544,10 +550,12 @@ async function startBot(credential, project) {
   client.on('messageCreate', async (message) => {
     if (message.author.bot || !message.guild) return;
     try {
-      await handleExtraMessage(entry,message);
-      await executeCommand(entry.blocks, message);
+      try { await handleExtraMessage(entry,message); }
+      catch (error) { console.error('[worker] extra message automation failed:', error instanceof Error ? error.message : 'unknown error'); }
+      try { await executeCommand(entry.blocks, message); }
+      catch (error) { console.error('[worker] command execution failed:', error instanceof Error ? error.message : 'unknown error'); }
     } catch (error) {
-      console.error('[worker] command execution failed:', error instanceof Error ? error.message : 'unknown error');
+      console.error('[worker] message handler failed:', error instanceof Error ? error.message : 'unknown error');
     }
   });
 
@@ -624,7 +632,7 @@ process.on('SIGINT', () => void shutdown('SIGINT'));
 console.log('[worker] BotBlocks runner starting');
 await reconcile();
 while (!stopping) {
-  await new Promise((resolve) => setTimeout(resolve, 2000));
+  await new Promise((resolve) => setTimeout(resolve, 15000));
   for (const entry of running.values()) { void runExtraReadyFeatures(entry).catch((error)=>console.error('[worker] extra scheduler failed:',error instanceof Error?error.message:'unknown error')); }
   await reconcile();
 }
