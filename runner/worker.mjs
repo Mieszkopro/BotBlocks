@@ -262,7 +262,8 @@ async function handleTicketInteraction(entry, interaction) {
     const parts = channel.topic.split(':');
     const openerId = parts[1];
     const isOwner = interaction.user.id === openerId;
-    const isSupport = (config.supportRoleId && interaction.member?.roles?.cache?.has(config.supportRoleId)) || interaction.memberPermissions?.has(PermissionFlagsBits.Administrator);
+    const member = await interaction.guild?.members.fetch(interaction.user.id).catch(() => null);
+    const isSupport = (config.supportRoleId && member?.roles.cache.has(config.supportRoleId)) || interaction.memberPermissions?.has(PermissionFlagsBits.Administrator);
     if (!isOwner && !isSupport) return interaction.reply({ content: 'Tylko autor zgłoszenia lub support może zamknąć ticket.', ephemeral: true });
     await interaction.deferReply({ ephemeral: true });
     if (config.transcriptEnabled && config.logChannelId) {
