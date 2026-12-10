@@ -22,7 +22,7 @@ const defaults: TicketConfig = {
   ],
 };
 
-export default function TicketStudio({ projectId, userEmail }: { projectId: string | null; userEmail: string | null }) {
+export default function TicketStudio({ projectId, userEmail, previewData, previewDirectory, readOnly=false }: { projectId: string | null; userEmail: string | null; previewData?: any; previewDirectory?: any; readOnly?: boolean }) {
   const [config, setConfig] = useState<TicketConfig>(defaults);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -31,6 +31,7 @@ export default function TicketStudio({ projectId, userEmail }: { projectId: stri
   const [directoryUpdatedAt, setDirectoryUpdatedAt] = useState<string | null>(null);
   const [refreshingDirectory, setRefreshingDirectory] = useState(false);
   useEffect(() => {
+    if (readOnly) { setConfig({ ...defaults, ...(previewData ?? {}) }); setGuilds(previewDirectory?.guilds ?? []); setDirectoryUpdatedAt(previewDirectory?.updatedAt ?? null); setLoading(false); return; }
     if (!projectId || !userEmail) { setConfig(defaults); return; }
     let alive = true;
     setLoading(true);
@@ -39,7 +40,7 @@ export default function TicketStudio({ projectId, userEmail }: { projectId: stri
       .catch(e => { if (alive) setNotice(e.message); })
       .finally(() => { if (alive) setLoading(false); });
     return () => { alive = false; };
-  }, [projectId, userEmail]);
+  }, [projectId, userEmail, previewData, previewDirectory, readOnly]);
   const patch = (value: Partial<TicketConfig>) => setConfig(current => ({ ...current, ...value }));
   const selectedGuild = guilds.find(guild => guild.id === config.guildId);
   const textChannels = selectedGuild?.channels.filter(channel => channel.type === 0 || channel.type === 5) ?? [];
@@ -68,7 +69,7 @@ export default function TicketStudio({ projectId, userEmail }: { projectId: stri
       <div className="ticket-hero-copy"><span className="panel-kicker">MODUŁ OBSŁUGI SPOŁECZNOŚCI</span><h2>Ticket System</h2><p>Profesjonalne centrum zgłoszeń. Prywatne kanały, obsługa zespołu, przejmowanie spraw i archiwizacja rozmów.</p></div>
       <div className={'ticket-state ' + (config.enabled ? 'is-on' : '')}><span/>{config.enabled ? 'System aktywny' : 'System wyłączony'}</div>
     </div>
-    {!userEmail ? <div className="ticket-empty"><CircleHelp/><b>Zaloguj się, aby skonfigurować tickety.</b></div> : !projectId ? <div className="ticket-empty"><Save/><b>Najpierw zapisz projekt, aby przypisać do niego system ticketów.</b></div> : loading ? <div className="ticket-empty">Wczytuję konfigurację…</div> : <>
+    {readOnly ? <div className="ticket-preview-readonly-note">Podgląd administratora — konfiguracja ticketów użytkownika, tylko do odczytu.</div> : !userEmail ? <div className="ticket-empty"><CircleHelp/><b>Zaloguj się, aby skonfigurować tickety.</b></div> : !projectId ? <div className="ticket-empty"><Save/><b>Najpierw zapisz projekt, aby przypisać do niego system ticketów.</b></div> : loading ? <div className="ticket-empty">Wczytuję konfigurację…</div> : <>
       <section className="ticket-section">
         <div className="ticket-section-head"><div><span className="ticket-step">01 / PODSTAWY</span><h3>Uruchom system</h3><p>Bot automatycznie opublikuje lub zaktualizuje panel w wybranym kanale.</p></div><label className="ticket-switch"><input type="checkbox" checked={config.enabled} onChange={e=>patch({enabled:e.target.checked})}/><span/><b>{config.enabled ? 'Włączony' : 'Wyłączony'}</b></label></div>
         <div className="ticket-directory-toolbar">
