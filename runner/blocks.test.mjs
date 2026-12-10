@@ -95,3 +95,8 @@ test('does not let an unconnected linear edge leak into a condition branch', () 
   assert.deepEqual(commandBlocks(blocks, '!branch yes', { content: '!branch yes' }).map((b) => b.id), [2, 3]);
   assert.deepEqual(commandBlocks(blocks, '!branch no', { content: '!branch no' }).map((b) => b.id), [2, 4]);
 });
+
+test('keeps YouTube upload notification automation as a supported block', () => {
+  const block = { id: 8, kind: 'youtube_new_video', value: 'UC1234567890123456789012 | 123456789012345678' };
+  assert.deepEqual(normalizeBlocks([block]), [block]);
+});
