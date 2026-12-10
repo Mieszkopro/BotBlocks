@@ -206,3 +206,13 @@
 .workspace.admin-readonly-preview .ready-feature-title{cursor:pointer}
 .workspace.admin-readonly-preview .ready-server-picker select{opacity:1!important}
 .workspace.admin-readonly-preview .ready-server-picker select:disabled{opacity:1!important}
+
+/* Prevent all text editing during administrator account preview. */
+.workspace.admin-readonly-preview input:not([type="checkbox"]):not([type="radio"]),
+.workspace.admin-readonly-preview textarea,
+.workspace.admin-readonly-preview [contenteditable="true"],
+.workspace.admin-readonly-preview [contenteditable=""]{
+  pointer-events:none!important;
+  user-select:none!important;
+  -webkit-user-select:none!important;
+}
