@@ -359,6 +359,7 @@ export default function Home() {
               })}
             </svg>
             {blocks.map((b) => <div key={b.id} role="group" tabIndex={-1} onKeyDown={(e)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(connectFrom!==null)connectBlocks(connectFrom,b.id);else setSelected(b.id);}}} onPointerDown={(e) => {
+              if (adminPreviewUser) { setSelected(b.id); return; }
               if ((e.target as HTMLElement).closest('button')) return;
               const rect=e.currentTarget.parentElement?.getBoundingClientRect();
               if (!rect) return;
