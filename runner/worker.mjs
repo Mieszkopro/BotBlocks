@@ -409,11 +409,13 @@ async function runExtraReadyFeatures(entry) {
     if (local === target && entry.scheduledDay !== dayKey && !entry.scheduledBusy) {
       entry.scheduledBusy = true;
       entry.scheduledDay = dayKey;
-      const ch = await client.channels.fetch(scheduled.channelId).catch(()=>null);
-      if (ch?.guildId === scheduled.guildId && ch.isTextBased()) {
-        await ch.send({content:String(scheduled.message||'').slice(0,2000),allowedMentions:{parse:[]}});
-      } else { entry.scheduledDay = null; }
-      entry.scheduledBusy = false;
+      try {
+        const ch = await client.channels.fetch(scheduled.channelId).catch(()=>null);
+        if (ch?.guildId === scheduled.guildId && ch.isTextBased()) {
+          await ch.send({content:String(scheduled.message||'').slice(0,2000),allowedMentions:{parse:[]}});
+        } else { entry.scheduledDay = null; }
+      } catch { entry.scheduledDay = null; }
+      finally { entry.scheduledBusy = false; }
     }
   }
   const counter = config.memberCounter;
