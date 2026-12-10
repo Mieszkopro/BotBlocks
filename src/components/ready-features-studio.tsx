@@ -104,7 +104,7 @@ export default function ReadyFeaturesStudio({ projectId, userEmail }: { projectI
   return ()=>{alive=false;};
  },[projectId,userEmail]);
  const cfg=(id:string):Feature=>config[id]??defaults[id];
- const patch=(id:string,value:Feature)=>setConfig(old=>({...old,[id]:{...cfg(id),...value}}));
+ const patch=(id:string,value:Feature)=>setConfig(old=>({...old,[id]:{...(old[id]??defaults[id]),...value}}));
  const channelOptions=(guildId:string,kind:'text'|'voice'='text')=>guilds.find(g=>g.id===guildId)?.channels.filter(c=>kind==='voice'?(c.type===2||c.type===13):(c.type===0||c.type===5))??[];
  async function refresh(){if(!projectId)return;try{const r=await fetch('/api/ready-features?projectId='+encodeURIComponent(projectId),{cache:'no-store'});const d=await r.json();if(!r.ok)throw new Error(d.error);setGuilds(d.directory?.guilds??[]);setNotice('Lista serwerów, kanałów i ról odświeżona.');}catch(e){setNotice(e instanceof Error?e.message:'Błąd odświeżania.');}}
  async function save(){if(!projectId){setNotice('Najpierw zapisz projekt.');return;}setSaving(true);setNotice('');
