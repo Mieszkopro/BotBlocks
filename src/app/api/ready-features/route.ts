@@ -43,7 +43,7 @@ export async function GET(request: Request) {
   const { data, error } = await supabase.from('bot_projects').select('ticket_config,ticket_discord_cache').eq('id', projectId).eq('user_id', user.id).maybeSingle();
   if (error) return NextResponse.json({ error: 'Nie udało się pobrać konfiguracji.' }, { status: 500 });
   if (!data) return NextResponse.json({ error: 'Nie znaleziono projektu.' }, { status: 404 });
-  return NextResponse.json({ config: { ...empty, ...(data.ticket_config?.readyFeatures ?? {}) }, directory: data.ticket_discord_cache ?? { guilds: [], updatedAt: null } });
+  return NextResponse.json({ config: { ...empty, ...(data.ticket_config?.readyFeatures ?? {}) }, configsByGuild: data.ticket_config?.readyFeaturesByGuild ?? {}, directory: data.ticket_discord_cache ?? { guilds: [], updatedAt: null } });
 }
 
 export async function PUT(request: Request) {
@@ -56,9 +56,12 @@ export async function PUT(request: Request) {
   const { data: current, error: readError } = await supabase.from('bot_projects').select('ticket_config').eq('id', body.projectId).eq('user_id', user.id).maybeSingle();
   if (readError) return NextResponse.json({ error: 'Nie udało się odczytać projektu.' }, { status: 500 });
   if (!current) return NextResponse.json({ error: 'Nie znaleziono projektu.' }, { status: 404 });
-  const ticketConfig = { ...(current.ticket_config ?? {}), readyFeatures: body.config };
+  const guildId = typeof body.guildId === 'string' ? body.guildId : '';
+  if (!/^\\d{17,20}$/.test(guildId)) return NextResponse.json({ error: 'Wybierz prawidłowy serwer Discord.' }, { status: 400 });
+  const configsByGuild = { ...((current.ticket_config?.readyFeaturesByGuild && typeof current.ticket_config.readyFeaturesByGuild === 'object') ? current.ticket_config.readyFeaturesByGuild : {}), [guildId]: body.config };
+  const ticketConfig = { ...(current.ticket_config ?? {}), readyFeatures: body.config, readyFeaturesByGuild: configsByGuild };
   const { data, error } = await supabase.from('bot_projects').update({ ticket_config: ticketConfig, updated_at: new Date().toISOString() }).eq('id', body.projectId).eq('user_id', user.id).select('ticket_config').maybeSingle();
   if (error) return NextResponse.json({ error: 'Nie udało się zapisać ustawień.' }, { status: 500 });
   if (!data) return NextResponse.json({ error: 'Nie znaleziono projektu.' }, { status: 404 });
-  return NextResponse.json({ config: data.ticket_config.readyFeatures });
+  return NextResponse.json({ config: data.ticket_config.readyFeatures, configsByGuild: data.ticket_config.readyFeaturesByGuild ?? {} });
 }
