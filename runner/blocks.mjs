@@ -30,7 +30,7 @@ export function commandBlocks(blocks, content, message = null) {
   const trigger = ordered.find((block) => block.kind === 'trigger' && (block.value === content || String(content).startsWith(block.value + ' ')));
   if (!trigger) return [];
   if (Object.prototype.hasOwnProperty.call(trigger, 'nextId')) {
-    const byId = new Map(ordered.map((block) => [block.id, block]));
+    const byId = new Map((Array.isArray(blocks) ? blocks : []).filter((block) => block && Number.isInteger(block.id)).map((block) => [block.id, block]));
     const actions = [];
     const seen = new Set([trigger.id]);
     const walk = (startId) => {
@@ -38,7 +38,11 @@ export function commandBlocks(blocks, content, message = null) {
       while (nextId !== null && !seen.has(nextId)) {
         seen.add(nextId);
         const next = byId.get(nextId);
-        if (!next) break;
+        if (!next || typeof next !== 'object') break;
+        if (!SUPPORTED_BLOCKS.has(next.kind) || typeof next.value !== 'string') {
+          nextId = next.nextId ?? null;
+          continue;
+        }
         actions.push(next);
         if (next.kind === 'condition') {
           if (next.nextTrueId != null || next.nextFalseId != null) {
