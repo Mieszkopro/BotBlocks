@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
-import { Shield, ShieldOff, Ban, RefreshCw, Bot, FolderOpen, ChevronDown, Eye, LogOut, X } from 'lucide-react';
+import { Shield, ShieldOff, Ban, RefreshCw, Bot, FolderOpen, ChevronDown, Eye, LogOut } from 'lucide-react';
 
 type AdminProject = { id:string; name:string; updated_at:string; blocks_count:number; features?:string[]; tickets_enabled?:boolean; bot?:{username:string|null;enabled:boolean;status:string}|null };
 type AdminUser = { id:string; email:string|null; created_at:string; is_admin:boolean; is_banned:boolean; ban_reason:string|null; projects:AdminProject[] };
