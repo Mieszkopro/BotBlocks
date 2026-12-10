@@ -3,6 +3,34 @@ import { useEffect, useState } from 'react';
 import { BellRing, CheckCircle2, Clock3, RefreshCw, Save, Youtube, FileText, Zap } from 'lucide-react';
 
 type Guild = { id: string; name: string; channels: { id: string; name: string; type: number }[] };
+
+type ExtraKey = 'welcome'|'goodbye'|'autorole'|'antiLink'|'antiSpam'|'autoReply'|'modLog'|'memberCounter'|'boostMessage'|'scheduled';
+type ExtraConfig = Record<ExtraKey, Record<string, any>>;
+const extraDefaults: ExtraConfig = {
+ welcome:{enabled:false,guildId:'',channelId:'',message:'Witaj {user} na {server}! Jesteś naszym {member_count} członkiem.'},
+ goodbye:{enabled:false,guildId:'',channelId:'',message:'{username} opuścił(a) serwer.'},
+ autorole:{enabled:false,guildId:'',roleId:''},
+ antiLink:{enabled:false,guildId:'',channelId:'',mode:'delete'},
+ antiSpam:{enabled:false,guildId:'',channelId:'',maxMessages:5,windowSeconds:5,timeoutMinutes:5},
+ autoReply:{enabled:false,guildId:'',channelId:'',trigger:'pomoc',response:'Czego potrzebujesz? Napisz do administracji.'},
+ modLog:{enabled:false,guildId:'',channelId:''},
+ memberCounter:{enabled:false,guildId:'',channelId:'',template:'👥・Członkowie: {member_count}'},
+ boostMessage:{enabled:false,guildId:'',channelId:'',message:'Dziękujemy {user} za boost serwera! 💎'},
+ scheduled:{enabled:false,guildId:'',channelId:'',message:'Przypomnienie: sprawdź najnowsze ogłoszenia!',hour:18,minute:0}
+};
+const extraDefinitions: {key:ExtraKey;number:string;title:string;description:string;fields:{key:string;label:string;kind?:'channel'|'role'|'number'|'select'|'text';min?:number;max?:number;options?:{value:string;label:string}[]}[]}[] = [
+ {key:'welcome',number:'04',title:'Powitania nowych osób',description:'Automatyczna wiadomość po dołączeniu użytkownika.',fields:[{key:'guildId',label:'Serwer'},{key:'channelId',label:'Kanał powitań',kind:'channel'},{key:'message',label:'Treść powitania',kind:'text'}]},
+ {key:'goodbye',number:'05',title:'Pożegnania członków',description:'Wiadomość, gdy ktoś opuści serwer.',fields:[{key:'guildId',label:'Serwer'},{key:'channelId',label:'Kanał pożegnań',kind:'channel'},{key:'message',label:'Treść pożegnania',kind:'text'}]},
+ {key:'autorole',number:'06',title:'Automatyczna rola',description:'Nadaje wybraną rolę każdej nowej osobie.',fields:[{key:'guildId',label:'Serwer'},{key:'roleId',label:'Rola do nadania',kind:'role'}]},
+ {key:'antiLink',number:'07',title:'Anti-link',description:'Wykrywa linki wysyłane przez zwykłych użytkowników i usuwa je.',fields:[{key:'guildId',label:'Serwer'},{key:'channelId',label:'Kanał (opcjonalnie)',kind:'channel'},{key:'mode',label:'Działanie',kind:'select',options:[{value:'delete',label:'Usuń link'},{value:'timeout',label:'Usuń i timeout 5 min'}]}]},
+ {key:'antiSpam',number:'08',title:'Anti-spam',description:'Wykrywa serię wiadomości i nakłada timeout.',fields:[{key:'guildId',label:'Serwer'},{key:'channelId',label:'Kanał (opcjonalnie)',kind:'channel'},{key:'maxMessages',label:'Maks. wiadomości',kind:'number',min:3,max:15},{key:'windowSeconds',label:'Okno czasu (sekundy)',kind:'number',min:2,max:30},{key:'timeoutMinutes',label:'Timeout (minuty)',kind:'number',min:1,max:1440}]},
+ {key:'autoReply',number:'09',title:'Auto-odpowiedzi na słowa',description:'Bot odpowiada, gdy wiadomość zawiera określone słowo lub frazę.',fields:[{key:'guildId',label:'Serwer'},{key:'channelId',label:'Kanał (opcjonalnie)',kind:'channel'},{key:'trigger',label:'Słowo lub fraza'},{key:'response',label:'Odpowiedź',kind:'text'}]},
+ {key:'modLog',number:'10',title:'Dziennik moderacji i wiadomości',description:'Zapisuje usunięte i edytowane wiadomości na wybranym kanale.',fields:[{key:'guildId',label:'Serwer'},{key:'channelId',label:'Kanał logów',kind:'channel'}]},
+ {key:'memberCounter',number:'11',title:'Licznik członków',description:'Aktualizuje nazwę kanału, pokazując liczbę osób na serwerze.',fields:[{key:'guildId',label:'Serwer'},{key:'channelId',label:'Kanał głosowy lub tekstowy',kind:'channel'},{key:'template',label:'Format nazwy',kind:'text'}]},
+ {key:'boostMessage',number:'12',title:'Podziękowania za boost',description:'Wysyła wiadomość, gdy ktoś ulepszy serwer.',fields:[{key:'guildId',label:'Serwer'},{key:'channelId',label:'Kanał podziękowań',kind:'channel'},{key:'message',label:'Treść wiadomości',kind:'text'}]},
+ {key:'scheduled',number:'13',title:'Zaplanowana wiadomość',description:'Publikuje codzienne ogłoszenie o wybranej godzinie (czas polski).',fields:[{key:'guildId',label:'Serwer'},{key:'channelId',label:'Kanał ogłoszeń',kind:'channel'},{key:'message',label:'Treść wiadomości',kind:'text'},{key:'hour',label:'Godzina (0–23)',kind:'number',min:0,max:23},{key:'minute',label:'Minuta (0–59)',kind:'number',min:0,max:59}]}
+];
+
 type Config = {
  youtube: { enabled: boolean; guildId: string; channelId: string; youtubeChannelId: string; message: string };
  slowmode: { enabled: boolean; guildId: string; channelId: string; seconds: number };
@@ -14,16 +42,16 @@ const defaults: Config = {
  topic: { enabled: false, guildId: '', channelId: '', topic: '' },
 };
 export default function ReadyFeaturesStudio({ projectId, userEmail }: { projectId: string | null; userEmail: string | null }) {
- const [config,setConfig]=useState<Config>(defaults), [guilds,setGuilds]=useState<Guild[]>([]), [loading,setLoading]=useState(false), [saving,setSaving]=useState(false), [notice,setNotice]=useState('');
+ const [config,setConfig]=useState<Config>(defaults), [extras,setExtras]=useState<ExtraConfig>(extraDefaults), [guilds,setGuilds]=useState<Guild[]>([]), [loading,setLoading]=useState(false), [saving,setSaving]=useState(false), [notice,setNotice]=useState('');
  useEffect(()=>{ if(!projectId||!userEmail){setConfig(defaults);return;} let alive=true; setLoading(true);
-  fetch('/api/ready-features?projectId='+encodeURIComponent(projectId),{cache:'no-store'}).then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||'Nie udało się pobrać ustawień.');if(alive){setConfig({...defaults,...d.config});setGuilds(d.directory?.guilds??[]);}}).catch(e=>{if(alive)setNotice(e.message);}).finally(()=>{if(alive)setLoading(false);});
+  fetch('/api/ready-features?projectId='+encodeURIComponent(projectId),{cache:'no-store'}).then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||'Nie udało się pobrać ustawień.');if(alive){setConfig({...defaults,...d.config});setExtras({...extraDefaults,...(d.config?.extras??{})});setGuilds(d.directory?.guilds??[]);}}).catch(e=>{if(alive)setNotice(e.message);}).finally(()=>{if(alive)setLoading(false);});
   return ()=>{alive=false;};
  },[projectId,userEmail]);
  const patch=(key:keyof Config,value:any)=>setConfig(old=>({...old,[key]:{...old[key],...value}}));
  const channelOptions=(guildId:string)=>guilds.find(g=>g.id===guildId)?.channels.filter(c=>c.type===0||c.type===5)??[];
  async function refresh(){if(!projectId)return;try{const r=await fetch('/api/ready-features?projectId='+encodeURIComponent(projectId),{cache:'no-store'});const d=await r.json();if(!r.ok)throw new Error(d.error);setGuilds(d.directory?.guilds??[]);setNotice('Lista serwerów i kanałów odświeżona.');}catch(e){setNotice(e instanceof Error?e.message:'Błąd odświeżania.');}}
  async function save(){if(!projectId){setNotice('Najpierw zapisz projekt.');return;}setSaving(true);setNotice('');
-  try{const r=await fetch('/api/ready-features',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({projectId,config})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Nie udało się zapisać.');setConfig({...defaults,...d.config});setNotice('Zapisano. Runner zastosuje ustawienia na Discordzie, a YouTube sprawdza nowe filmy co 5 minut.');}
+  try{const r=await fetch('/api/ready-features',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({projectId,config:{...config,extras}})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Nie udało się zapisać.');setConfig({...defaults,...d.config});setExtras({...extraDefaults,...(d.config?.extras??{})});setNotice('Zapisano. Runner zastosuje ustawienia na Discordzie, a YouTube sprawdza nowe filmy co 5 minut.');}
   catch(e){setNotice(e instanceof Error?e.message:'Błąd zapisu.');}finally{setSaving(false);}
  }
  const guildSelect=(key:keyof Config,value:string)=><select value={value} onChange={e=>patch(key,{guildId:e.target.value,channelId:''} as any)}><option value="">Wybierz serwer…</option>{guilds.map(g=><option key={g.id} value={g.id}>{g.name}</option>)}</select>;
@@ -40,6 +68,10 @@ export default function ReadyFeaturesStudio({ projectId, userEmail }: { projectI
    <section className="ready-config-card"><div className="ready-config-head"><div className="ready-config-icon"><FileText/></div><div><span>03 / KANAŁY</span><h3>Opis kanału</h3><p>Ustawia temat kanału tekstowego na Discordzie.</p></div><label className="ready-toggle"><input type="checkbox" checked={config.topic.enabled} onChange={e=>patch('topic',{enabled:e.target.checked})}/><b>{config.topic.enabled?'Włączona':'Wyłączona'}</b></label></div>
     <div className="ready-config-grid"><label>Serwer Discord{guildSelect('topic',config.topic.guildId)}</label><label>Kanał{channelSelect('topic',config.topic)}</label><label className="wide">Nowy opis kanału<textarea rows={3} maxLength={1024} value={config.topic.topic} onChange={e=>patch('topic',{topic:e.target.value})}/><small>Maksymalnie 1024 znaki.</small></label></div>
    </section>
+
+   <div className="ready-extra-intro"><span className="panel-kicker">AUTOMATYZACJE PRO</span><h3>10 nowych funkcji serwera</h3><p>Włącz wybrane moduły, uzupełnij ustawienia i zapisz. Zmiany są synchronizowane przez Runner.</p></div>
+   {extraDefinitions.map((feature)=>{const item=extras[feature.key];return <section className="ready-config-card" key={feature.key}><div className="ready-config-head"><div className="ready-config-icon"><Zap/></div><div><span>{feature.number} / AUTOMATYZACJA PRO</span><h3>{feature.title}</h3><p>{feature.description}</p></div><label className="ready-toggle"><input type="checkbox" checked={!!item.enabled} onChange={e=>setExtras(old=>({...old,[feature.key]:{...old[feature.key],enabled:e.target.checked}}))}/><b>{item.enabled?'Włączona':'Wyłączona'}</b></label></div><div className="ready-config-grid">{feature.fields.map(field=>{const value=item[field.key]??'';const change=(next:any)=>setExtras(old=>({...old,[feature.key]:{...old[feature.key],[field.key]:next}}));if(field.key==='guildId')return <label key={field.key}>{field.label}<select value={value} onChange={e=>setExtras(old=>({...old,[feature.key]:{...old[feature.key],guildId:e.target.value,channelId:'',roleId:''}}))}><option value="">Wybierz serwer…</option>{guilds.map(g=><option key={g.id} value={g.id}>{g.name}</option>)}</select></label>;if(field.kind==='channel')return <label key={field.key}>{field.label}<select value={value} disabled={!item.guildId} onChange={e=>change(e.target.value)}><option value="">Wybierz kanał…</option>{channelOptions(item.guildId).map(c=><option key={c.id} value={c.id}># {c.name}</option>)}</select></label>;if(field.kind==='role')return <label key={field.key}>{field.label}<select value={value} disabled={!item.guildId} onChange={e=>change(e.target.value)}><option value="">Wybierz rolę…</option>{(guilds.find(g=>g.id===item.guildId) as any)?.roles?.map((r:any)=><option key={r.id} value={r.id}>{r.name}</option>)}</select></label>;if(field.kind==='select')return <label key={field.key}>{field.label}<select value={value} onChange={e=>change(e.target.value)}>{field.options?.map(o=><option key={o.value} value={o.value}>{o.label}</option>)}</select></label>;return <label key={field.key} className={field.kind==='text'?'wide':''}>{field.label}{field.kind==='text'?<textarea rows={2} maxLength={1000} value={value} onChange={e=>change(e.target.value)}/>:<input type={field.kind==='number'?'number':'text'} min={field.min} max={field.max} value={value} onChange={e=>change(field.kind==='number'?Number(e.target.value):e.target.value)}/>}</label>})}</div></section>})}
+
    <div className="ready-studio-save"><span>{notice||'Wybierz serwer i kanał, skonfiguruj funkcję, a następnie zapisz.'}</span><button onClick={save} disabled={saving}><Save size={16}/>{saving?'Zapisuję…':'Zapisz konfiguracje'}</button></div>
    <p className="ready-studio-foot">Bot musi być online na wybranym serwerze. Do zmiany slowmode i opisu kanału potrzebuje uprawnienia „Zarządzanie kanałami”.</p>
   </>}
