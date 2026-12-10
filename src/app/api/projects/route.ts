@@ -84,7 +84,7 @@ export async function DELETE(request: Request) {
   if (authError || !user) return NextResponse.json({ error: 'Zaloguj się.' }, { status: 401 });
   const id = new URL(request.url).searchParams.get('id');
   if (!id || !/^[0-9a-f-]{36}$/i.test(id)) return NextResponse.json({ error: 'Nieprawidłowe ID.' }, { status: 400 });
-  const { data, error } = await supabase.from('bot_projects').delete().eq('id', id).select('id').maybeSingle();
+  const { data, error } = await supabase.from('bot_projects').delete().eq('id', id).eq('user_id', user.id).select('id').maybeSingle();
   if (error) return NextResponse.json({ error: 'Nie udało się usunąć projektu.' }, { status: 500 });
   if (!data) return NextResponse.json({ error: 'Nie znaleziono projektu.' }, { status: 404 });
   return NextResponse.json({ success: true });
