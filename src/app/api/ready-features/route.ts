@@ -57,7 +57,7 @@ export async function PUT(request: Request) {
   if (readError) return NextResponse.json({ error: 'Nie udało się odczytać projektu.' }, { status: 500 });
   if (!current) return NextResponse.json({ error: 'Nie znaleziono projektu.' }, { status: 404 });
   const guildId = typeof body.guildId === 'string' ? body.guildId : '';
-  if (!/^\\d{17,20}$/.test(guildId)) return NextResponse.json({ error: 'Wybierz prawidłowy serwer Discord.' }, { status: 400 });
+  if (!/^\d{17,20}$/.test(guildId)) return NextResponse.json({ error: 'Wybierz prawidłowy serwer Discord.' }, { status: 400 });
   const configsByGuild = { ...((current.ticket_config?.readyFeaturesByGuild && typeof current.ticket_config.readyFeaturesByGuild === 'object') ? current.ticket_config.readyFeaturesByGuild : {}), [guildId]: body.config };
   const ticketConfig = { ...(current.ticket_config ?? {}), readyFeatures: body.config, readyFeaturesByGuild: configsByGuild };
   const { data, error } = await supabase.from('bot_projects').update({ ticket_config: ticketConfig, updated_at: new Date().toISOString() }).eq('id', body.projectId).eq('user_id', user.id).select('ticket_config').maybeSingle();
