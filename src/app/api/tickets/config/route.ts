@@ -38,10 +38,10 @@ export async function GET(request: Request) {
   if (authError || !user) return NextResponse.json({ error: 'Zaloguj się.' }, { status: 401 });
   const projectId = new URL(request.url).searchParams.get('projectId');
   if (!projectId) return NextResponse.json({ error: 'Brak ID projektu.' }, { status: 400 });
-  const { data, error } = await supabase.from('bot_projects').select('ticket_config').eq('id', projectId).eq('user_id', user.id).maybeSingle();
+  const { data, error } = await supabase.from('bot_projects').select('ticket_config,ticket_discord_cache').eq('id', projectId).eq('user_id', user.id).maybeSingle();
   if (error) return NextResponse.json({ error: 'Nie udało się pobrać konfiguracji ticketów.' }, { status: 500 });
   if (!data) return NextResponse.json({ error: 'Nie znaleziono projektu.' }, { status: 404 });
-  return NextResponse.json({ config: { ...defaults, ...(data.ticket_config ?? {}) } });
+  return NextResponse.json({ config: { ...defaults, ...(data.ticket_config ?? {}) }, directory: data.ticket_discord_cache ?? { guilds: [], updatedAt: null } });
 }
 
 export async function PUT(request: Request) {
