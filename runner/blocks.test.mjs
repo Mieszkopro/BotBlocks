@@ -100,3 +100,11 @@ test('keeps YouTube upload notification automation as a supported block', () => 
   const block = { id: 8, kind: 'youtube_new_video', value: 'UC1234567890123456789012 | 123456789012345678' };
   assert.deepEqual(normalizeBlocks([block]), [block]);
 });
+
+test('supports the new channel management blocks', () => {
+  const blocks = [
+    { id: 9, kind: 'set_slowmode', value: '10' },
+    { id: 10, kind: 'set_channel_topic', value: 'Ważne informacje' },
+  ];
+  assert.deepEqual(normalizeBlocks(blocks), blocks);
+});
