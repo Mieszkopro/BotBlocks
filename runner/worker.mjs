@@ -212,7 +212,7 @@ async function syncTicketPanel(entry, project) {
   const fingerprint = createHash('sha256').update(JSON.stringify(config)).digest('hex');
   if (entry.ticketPanelFingerprint === fingerprint) return;
   const channel = await entry.client.channels.fetch(channelId).catch(() => null);
-  if (!channel?.isTextBased() || !channel.messages?.fetch) {
+  if (!channel?.isTextBased() || !channel.messages?.fetch || (config.guildId && channel.guildId !== config.guildId)) {
     console.error('[worker] ticket panel channel unavailable:', channelId);
     return;
   }
@@ -249,6 +249,7 @@ async function handleTicketInteraction(entry, interaction) {
   if (interaction.customId === 'bb_ticket_category') {
     await interaction.deferReply({ ephemeral: true });
     if (!config.enabled) return interaction.editReply('System ticketów jest obecnie wyłączony.');
+    if (config.guildId && interaction.guildId !== config.guildId) return interaction.editReply('Ten panel nie jest skonfigurowany dla tego serwera.');
     const category = (config.categories ?? []).find((item) => item.id === interaction.values[0]);
     if (!category || !interaction.guild) return interaction.editReply('Nie znaleziono kategorii ticketu.');
     const prefix = `bb-ticket:${interaction.user.id}:${category.id}`;
