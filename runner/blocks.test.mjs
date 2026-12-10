@@ -73,3 +73,25 @@ test('routes condition blocks into true and false branches', () => {
   assert.deepEqual(commandBlocks(blocks, '!route yes', { content: '!route yes' }).map((b) => b.id), [2, 3]);
   assert.deepEqual(commandBlocks(blocks, '!route no', { content: '!route no' }).map((b) => b.id), [2, 4]);
 });
+
+
+test('does not execute removed legacy extra block types', () => {
+  const blocks = [
+    { id: 1, kind: 'trigger', value: '!old', nextId: 2 },
+    { id: 2, kind: 'extra_001', value: 'old hidden action', nextId: 3 },
+    { id: 3, kind: 'reply', value: 'current action', nextId: null },
+  ];
+  assert.deepEqual(commandBlocks(blocks, '!old').map((b) => b.id), [3]);
+});
+
+test('does not let an unconnected linear edge leak into a condition branch', () => {
+  const blocks = [
+    { id: 1, kind: 'trigger', value: '!branch', nextId: 2 },
+    { id: 2, kind: 'condition', value: 'contains:yes', nextId: 5, nextTrueId: 3, nextFalseId: 4 },
+    { id: 3, kind: 'reply', value: 'TAK', nextId: null },
+    { id: 4, kind: 'reply', value: 'NIE', nextId: null },
+    { id: 5, kind: 'reply', value: 'STAŁA ŚCIEŻKA NIE MOŻE SIĘ WYKONAĆ', nextId: null },
+  ];
+  assert.deepEqual(commandBlocks(blocks, '!branch yes', { content: '!branch yes' }).map((b) => b.id), [2, 3]);
+  assert.deepEqual(commandBlocks(blocks, '!branch no', { content: '!branch no' }).map((b) => b.id), [2, 4]);
+});
