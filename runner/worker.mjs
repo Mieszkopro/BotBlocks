@@ -401,17 +401,19 @@ async function runExtraReadyFeatures(entry) {
   const client = entry.client;
   if (!client.isReady()) return;
   const now = new Date();
-  const dayKey = now.toISOString().slice(0,10);
+  const dayKey = new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Warsaw',year:'numeric',month:'2-digit',day:'2-digit'}).format(now);
   const scheduled = config.scheduled;
   if (scheduled?.enabled && scheduled.guildId && scheduled.channelId) {
     const local = new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Warsaw',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(now);
     const target = `${String(scheduled.hour).padStart(2,'0')}:${String(scheduled.minute).padStart(2,'0')}`;
-    if (local === target && entry.scheduledDay !== dayKey) {
+    if (local === target && entry.scheduledDay !== dayKey && !entry.scheduledBusy) {
+      entry.scheduledBusy = true;
+      entry.scheduledDay = dayKey;
       const ch = await client.channels.fetch(scheduled.channelId).catch(()=>null);
       if (ch?.guildId === scheduled.guildId && ch.isTextBased()) {
         await ch.send({content:String(scheduled.message||'').slice(0,2000),allowedMentions:{parse:[]}});
-        entry.scheduledDay = dayKey;
-      }
+      } else { entry.scheduledDay = null; }
+      entry.scheduledBusy = false;
     }
   }
   const counter = config.memberCounter;
@@ -447,7 +449,7 @@ async function handleExtraMessage(entry,message) {
     return;
   }
   const spam=c.antiSpam;
-  if(spam?.enabled&&sameChannel(spam)) {
+  if(spam?.enabled&&sameChannel(spam)&&!message.member?.permissions?.has(PermissionFlagsBits.ManageMessages)) {
     entry.spamWindows??=new Map();
     const now=Date.now(), prior=(entry.spamWindows.get(message.author.id)||[]).filter(t=>now-t<Number(spam.windowSeconds)*1000);
     prior.push(now); entry.spamWindows.set(message.author.id,prior);
