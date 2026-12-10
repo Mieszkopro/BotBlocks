@@ -34,7 +34,7 @@ export default function AdminStudio() {
     {users.map(u=><article className="admin-user" key={u.id}>
       <div className="admin-user-top"><div><h3>{u.email||'Konto bez e-maila'}</h3><small>Utworzono: {new Date(u.created_at).toLocaleString('pl-PL')}</small><div className="admin-tags">{u.is_admin&&<span>Administrator</span>}{u.is_banned&&<span className="banned-tag">Zbanowany</span>}</div></div><div className="admin-actions">
         <button className="admin-profile-toggle" onClick={()=>setExpandedUser(expandedUser===u.id?null:u.id)}><ChevronDown size={14}/> {expandedUser===u.id?'Ukryj profil':'Rozwiń profil'}</button>
-        <button className="admin-view-button" onClick={()=>{setViewingUser(u);setExpandedUser(u.id);}}><Eye size={14}/> Wyświetl z perspektywy użytkownika</button>
+        <button className="admin-view-button" onClick={()=>{window.location.href='/?adminViewUser='+encodeURIComponent(u.id);}}><Eye size={14}/> Wyświetl z perspektywy użytkownika</button>
         <button onClick={()=>void act(u.id,'role',!u.is_admin)} disabled={busy!==null||u.id===''}>{u.is_admin?<><ShieldOff size={14}/> Odbierz admina</>:<><Shield size={14}/> Nadaj admina</>}</button>
         <button className={u.is_banned?'unban-action':'ban-action'} onClick={()=>void act(u.id,'ban',!u.is_banned)} disabled={busy!==null}><Ban size={14}/>{u.is_banned?'Odbanuj':'Zbanuj'}</button>
       </div></div>
