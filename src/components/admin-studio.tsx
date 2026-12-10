@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Shield, ShieldOff, Ban, RefreshCw, Bot, FolderOpen } from 'lucide-react';
 
-type AdminProject = { id:string; name:string; updated_at:string; blocks_count:number; bot?:{username:string|null;enabled:boolean;status:string}|null };
+type AdminProject = { id:string; name:string; updated_at:string; blocks_count:number; features?:string[]; tickets_enabled?:boolean; bot?:{username:string|null;enabled:boolean;status:string}|null };
 type AdminUser = { id:string; email:string|null; created_at:string; is_admin:boolean; is_banned:boolean; ban_reason:string|null; projects:AdminProject[] };
 
 export default function AdminStudio() {
@@ -29,7 +29,7 @@ export default function AdminStudio() {
       {u.is_banned&&<p className="admin-ban-reason">Powód: {u.ban_reason||'Nie podano'}</p>}
       {!u.is_banned&&<input className="admin-reason" value={reason[u.id]||''} onChange={e=>setReason(s=>({...s,[u.id]:e.target.value}))} placeholder="Powód bana (opcjonalnie)"/>}
       <div className="admin-projects"><b><FolderOpen size={14}/> Projekty ({u.projects?.length||0})</b>
-      {(u.projects||[]).length===0?<small>Brak projektów.</small>:(u.projects||[]).map(p=><div className="admin-project" key={p.id}><div><strong>{p.name}</strong><small>{p.blocks_count} bloczków · ID: {p.id}</small></div><span className={p.bot?.enabled?'admin-online':'admin-offline'}><Bot size={13}/>{p.bot?.username||'Brak bota'} · {p.bot?.status||'—'}</span></div>)}
+      {(u.projects||[]).length===0?<small>Brak projektów.</small>:(u.projects||[]).map(p=><div className="admin-project" key={p.id}><div><strong>{p.name}</strong><small>{p.blocks_count} bloczków · Tickety: {p.tickets_enabled?'włączone':'wyłączone'} · Funkcje: {(p.features||[]).length ? (p.features||[]).join(', ') : 'brak aktywnych'} · ID: {p.id}</small></div><span className={p.bot?.enabled?'admin-online':'admin-offline'}><Bot size={13}/>{p.bot?.username||'Brak bota'} · {p.bot?.status||'—'}</span></div>)}
       </div>
     </article>)}
     {busy==='load'&&<p>Ładowanie danych…</p>}
