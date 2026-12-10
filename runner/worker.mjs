@@ -2,7 +2,7 @@ import { createDecipheriv, createHash } from 'node:crypto';
 import { lookup } from 'node:dns/promises';
 import { isIP } from 'node:net';
 import { createClient } from '@supabase/supabase-js';
-import { ActivityType, Client, GatewayIntentBits, Partials } from 'discord.js';
+import { ActivityType, Client, GatewayIntentBits, Partials, ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType, EmbedBuilder, PermissionFlagsBits, StringSelectMenuBuilder, AttachmentBuilder } from 'discord.js';
 import { executeCommand } from './blocks.mjs';
 
 const supabaseUrl = process.env.SUPABASE_URL;
@@ -167,6 +167,120 @@ async function syncProfile(entry, project) {
   return outcomes.length ? outcomes.join('. ') + '.' : 'Profil Discord zsynchronizowany.';
 }
 
+
+function ticketText(value, interaction) {
+  const user = interaction.user ?? interaction.author;
+  return String(value ?? '').replaceAll('{user}', user.toString()).replaceAll('{username}', user.username);
+}
+
+async function syncTicketPanel(entry, project) {
+  const config = project.ticket_config ?? {};
+  entry.ticketConfig = config;
+  const channelId = String(config.panelChannelId ?? '').trim();
+  if (!channelId || !entry.client.isReady()) return;
+  const fingerprint = createHash('sha256').update(JSON.stringify(config)).digest('hex');
+  if (entry.ticketPanelFingerprint === fingerprint) return;
+  const channel = await entry.client.channels.fetch(channelId).catch(() => null);
+  if (!channel?.isTextBased() || !channel.messages?.fetch) {
+    console.error('[worker] ticket panel channel unavailable:', channelId);
+    return;
+  }
+  const categories = Array.isArray(config.categories) ? config.categories.slice(0, 10) : [];
+  if (!categories.length) return;
+  const embed = new EmbedBuilder()
+    .setColor(0x35b9a8)
+    .setTitle(String(config.panelTitle || 'Centrum pomocy').slice(0, 256))
+    .setDescription(String(config.panelDescription || 'Wybierz kategorię, aby otworzyć ticket.').slice(0, 4000))
+    .setFooter({ text: 'BotBlocks Ticket Panel' });
+  if (!config.enabled) embed.setDescription('System ticketów jest obecnie wyłączony.\n\n' + embed.data.description);
+  const menu = new StringSelectMenuBuilder()
+    .setCustomId('bb_ticket_category')
+    .setPlaceholder(String(config.buttonLabel || 'Wybierz kategorię zgłoszenia').slice(0, 150))
+    .setMinValues(1).setMaxValues(1).setDisabled(!config.enabled)
+    .addOptions(categories.map((item) => ({
+      label: String(item.name || 'Ticket').slice(0, 100),
+      value: String(item.id).slice(0, 100),
+      description: String(item.description || 'Otwórz zgłoszenie').slice(0, 100),
+      ...(item.emoji ? { emoji: item.emoji } : {}),
+    })));
+  const components = [new ActionRowBuilder().addComponents(menu)];
+  const recent = await channel.messages.fetch({ limit: 50 }).catch(() => null);
+  const existing = recent?.find((message) => message.author.id === entry.client.user.id && message.embeds.some((item) => item.footer?.text === 'BotBlocks Ticket Panel'));
+  if (existing) await existing.edit({ embeds: [embed], components });
+  else await channel.send({ embeds: [embed], components });
+  entry.ticketPanelFingerprint = fingerprint;
+  console.log('[worker] ticket panel synchronized:', project.id);
+}
+
+async function handleTicketInteraction(entry, interaction) {
+  if (!interaction.isStringSelectMenu() && !interaction.isButton()) return;
+  const config = entry.ticketConfig ?? {};
+  if (interaction.customId === 'bb_ticket_category') {
+    await interaction.deferReply({ ephemeral: true });
+    if (!config.enabled) return interaction.editReply('System ticketów jest obecnie wyłączony.');
+    const category = (config.categories ?? []).find((item) => item.id === interaction.values[0]);
+    if (!category || !interaction.guild) return interaction.editReply('Nie znaleziono kategorii ticketu.');
+    const prefix = `bb-ticket:${interaction.user.id}:${category.id}`;
+    const existing = interaction.guild.channels.cache.find((channel) => channel.topic?.startsWith(prefix));
+    if (existing) return interaction.editReply(`Masz już otwarty ticket: ${existing}.`);
+    const permissionOverwrites = [
+      { id: interaction.guild.id, deny: [PermissionFlagsBits.ViewChannel] },
+      { id: interaction.user.id, allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.ReadMessageHistory, PermissionFlagsBits.AttachFiles] },
+      { id: entry.client.user.id, allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.ReadMessageHistory, PermissionFlagsBits.ManageChannels] },
+    ];
+    if (config.supportRoleId) permissionOverwrites.push({ id: config.supportRoleId, allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.ReadMessageHistory] });
+    const channel = await interaction.guild.channels.create({
+      name: `ticket-${interaction.user.username}`.toLowerCase().replace(/[^a-z0-9-]/g, '-').slice(0, 90),
+      type: ChannelType.GuildText,
+      ...(config.categoryChannelId ? { parent: config.categoryChannelId } : {}),
+      topic: prefix,
+      permissionOverwrites,
+      reason: `BotBlocks ticket opened by ${interaction.user.tag}`,
+    });
+    const embed = new EmbedBuilder().setColor(0x35b9a8).setTitle(`${category.emoji || '🎫'} ${category.name}`)
+      .setDescription(ticketText(config.welcomeMessage || 'Witaj {user}! Opisz, w czym możemy pomóc.', interaction))
+      .addFields({ name: 'Zgłaszający', value: `${interaction.user} (${interaction.user.tag})`, inline: true }, { name: 'Status', value: '🟢 Otwarte', inline: true })
+      .setFooter({ text: 'BotBlocks Ticket System' }).setTimestamp();
+    const buttons = [];
+    if (config.claimEnabled !== false) buttons.push(new ButtonBuilder().setCustomId('bb_ticket_claim').setLabel('Przejmij').setStyle(ButtonStyle.Secondary).setEmoji('🛡️'));
+    buttons.push(new ButtonBuilder().setCustomId('bb_ticket_close').setLabel('Zamknij ticket').setStyle(ButtonStyle.Danger).setEmoji('🔒'));
+    await channel.send({ content: `${interaction.user}${config.supportRoleId ? ` <@&${config.supportRoleId}>` : ''}`, embeds: [embed], components: [new ActionRowBuilder().addComponents(buttons)], allowedMentions: { users: [interaction.user.id], roles: config.supportRoleId ? [config.supportRoleId] : [] } });
+    return interaction.editReply(`Gotowe! Twój prywatny ticket: ${channel}`);
+  }
+  if (interaction.customId === 'bb_ticket_claim') {
+    const channel = interaction.channel;
+    if (!channel || !('topic' in channel) || !channel.topic?.startsWith('bb-ticket:')) return interaction.reply({ content: 'To nie jest kanał ticketu.', ephemeral: true });
+    const member = await interaction.guild?.members.fetch(interaction.user.id).catch(() => null);
+    const isSupport = (config.supportRoleId && member?.roles.cache.has(config.supportRoleId)) || interaction.memberPermissions?.has(PermissionFlagsBits.Administrator);
+    if (!isSupport) return interaction.reply({ content: 'Tylko zespół supportu może przejmować tickety.', ephemeral: true });
+    await channel.setTopic(`${channel.topic};claimed:${interaction.user.id}`);
+    return interaction.reply({ content: `🛡️ Ticket został przejęty przez ${interaction.user}.` });
+  }
+  if (interaction.customId === 'bb_ticket_close') {
+    const channel = interaction.channel;
+    if (!channel || !('topic' in channel) || !channel.topic?.startsWith('bb-ticket:')) return interaction.reply({ content: 'To nie jest kanał ticketu.', ephemeral: true });
+    const parts = channel.topic.split(':');
+    const openerId = parts[1];
+    const isOwner = interaction.user.id === openerId;
+    const member = await interaction.guild?.members.fetch(interaction.user.id).catch(() => null);
+    const isSupport = (config.supportRoleId && member?.roles.cache.has(config.supportRoleId)) || interaction.memberPermissions?.has(PermissionFlagsBits.Administrator);
+    if (!isOwner && !isSupport) return interaction.reply({ content: 'Tylko autor zgłoszenia lub support może zamknąć ticket.', ephemeral: true });
+    await interaction.deferReply({ ephemeral: true });
+    if (config.transcriptEnabled && config.logChannelId) {
+      const logChannel = await interaction.guild?.channels.fetch(config.logChannelId).catch(() => null);
+      if (logChannel?.isTextBased() && logChannel.send) {
+        const messages = await channel.messages.fetch({ limit: 100 }).catch(() => null);
+        const transcript = (messages ? [...messages.values()].reverse() : []).map((item) => `[${item.createdAt.toISOString()}] ${item.author.tag}: ${item.content}${item.attachments.size ? ' [załączniki: ' + [...item.attachments.values()].map(a => a.url).join(', ') + ']' : ''}`).join('\n').slice(0, 180000);
+        await logChannel.send({ content: `📁 Transkrypcja zamkniętego ticketu **#${channel.name}** • autor <@${openerId}> • zamknął <@${interaction.user.id}>`, files: [new AttachmentBuilder(Buffer.from(transcript || 'Brak wiadomości.', 'utf8'), { name: `${channel.name}-transcript.txt` })] }).catch(() => null);
+      }
+    }
+    await channel.permissionOverwrites.edit(openerId, { SendMessages: false }).catch(() => null);
+    await channel.setName(`closed-${channel.name}`.slice(0, 100)).catch(() => null);
+    await channel.send({ content: `🔒 Ticket zamknięty przez ${interaction.user}. Historia została zarchiwizowana.` }).catch(() => null);
+    return interaction.editReply('Ticket został zamknięty.');
+  }
+}
+
 async function startBot(credential, project) {
   const blocks = project.blocks;
   const token = decryptToken(credential);
@@ -174,10 +288,12 @@ async function startBot(credential, project) {
   const current = running.get(credential.id);
   if (current?.fingerprint === fingerprint) {
     current.blocks = blocks;
+    current.ticketConfig = project.ticket_config ?? {};
     const profileMessage = await syncProfile(current, project);
     // Heartbeat: also repairs a stale `starting` status if the ready event was missed.
     if (current.client.isReady()) {
       await setStatus(credential.id, 'online', profileMessage);
+      await syncTicketPanel(current, project);
     } else {
       await setStatus(credential.id, 'starting', 'Łączenie z Discord…');
     }
@@ -189,7 +305,7 @@ async function startBot(credential, project) {
     intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent],
     partials: [Partials.Channel],
   });
-  const entry = { client, fingerprint, blocks, credentialId: credential.id, profileFingerprint: null, pendingProfileFingerprint: null, profileRetryAt: 0, avatarUrl: '' };
+  const entry = { client, fingerprint, blocks, ticketConfig: project.ticket_config ?? {}, ticketPanelFingerprint: null, credentialId: credential.id, profileFingerprint: null, pendingProfileFingerprint: null, profileRetryAt: 0, avatarUrl: '' };
   running.set(credential.id, entry);
 
   client.once('clientReady', () => {
@@ -197,6 +313,12 @@ async function startBot(credential, project) {
     console.log(`[worker] online: ${client.user?.tag ?? credential.bot_username} / ${credential.project_id}`);
     void setStatus(credential.id, 'online', `Połączono jako ${client.user?.tag ?? credential.bot_username}.`);
     void syncProfile(entry, project).then((message) => setStatus(credential.id, 'online', message));
+    void syncTicketPanel(entry, project).catch((error) => console.error('[worker] ticket panel sync failed:', error instanceof Error ? error.message : 'unknown error'));
+  });
+
+  client.on('interactionCreate', async (interaction) => {
+    try { await handleTicketInteraction(entry, interaction); }
+    catch (error) { console.error('[worker] ticket interaction failed:', error instanceof Error ? error.message : 'unknown error'); if (interaction.isRepliable() && !interaction.replied && !interaction.deferred) await interaction.reply({ content: 'Wystąpił błąd podczas obsługi ticketu.', ephemeral: true }).catch(() => null); }
   });
 
   client.on('messageCreate', async (message) => {
@@ -243,7 +365,7 @@ async function reconcile() {
     for (const credential of credentials ?? []) {
       try {
         const { data: project, error: projectError } = await supabase.from('bot_projects')
-          .select('id,blocks,bot_display_name,bot_description,bot_activity,bot_avatar_url,bot_status_text,bot_activity_type').eq('id', credential.project_id).maybeSingle();
+          .select('id,blocks,bot_display_name,bot_description,bot_activity,bot_avatar_url,bot_status_text,bot_activity_type,ticket_config').eq('id', credential.project_id).maybeSingle();
         if (projectError || !project) {
           await setStatus(credential.id, 'error', 'Nie znaleziono projektu bota.');
           continue;
