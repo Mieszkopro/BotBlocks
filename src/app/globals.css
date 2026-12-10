@@ -71,3 +71,26 @@
 .ticket-grid select{width:100%;border:1px solid #344b64;background:#0b1727;color:#e7f1fc;border-radius:8px;padding:11px;font:inherit;outline:none;min-height:40px}
 .ticket-grid select:focus{border-color:#63d5c6}.ticket-grid select:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:600px){.ticket-directory-toolbar{align-items:flex-start;flex-direction:column}.ticket-directory-toolbar button{width:100%;justify-content:center}}
+
+/* Separate catalog for ready-made integrations and automations */
+.workspace.features-mode{grid-template-columns:minmax(0,1fr)}
+.workspace.features-mode>.sidebar,.workspace.features-mode>.properties{display:none}
+.workspace.features-mode .panel-foot{display:none}
+.workspace.features-mode .panel-head h2{color:var(--cyan)}
+.ready-features{flex:1;padding:26px;background:radial-gradient(ellipse at 85% 0%,#1d3550 0,transparent 45%),#0e1729}
+.ready-intro{max-width:760px;margin-bottom:22px}
+.ready-intro h3{font-size:25px;margin:9px 0;color:#f1f5ff}
+.ready-intro p{font-size:12px;line-height:1.7;color:#9ba8bf;margin:0}
+.ready-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.ready-card{display:flex;flex-direction:column;align-items:flex-start;min-height:290px;padding:19px;border:1px solid #30445e;border-radius:14px;background:linear-gradient(155deg,#17263d,#111c30);box-shadow:0 12px 30px #0002}
+.ready-card-icon{display:grid;place-items:center;width:43px;height:43px;border-radius:12px;background:#243a52;font-size:22px;margin-bottom:15px}
+.ready-tag{font:9px 'DM Mono',monospace;letter-spacing:1.2px;color:var(--cyan)}
+.ready-card h3{font-size:16px;margin:9px 0 7px}
+.ready-card>p{font-size:11px;line-height:1.6;color:#a6b3c8;margin:0 0 13px}
+.ready-help{font-size:10px;line-height:1.7;color:#a8b7cc;background:#0b1425;border:1px solid #283951;border-radius:9px;padding:10px;width:100%;margin-top:auto;margin-bottom:14px}
+.ready-help b{color:#dce7f8}.ready-help code{color:var(--cyan);overflow-wrap:anywhere}
+.ready-add{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;border:0;border-radius:8px;padding:10px 12px;background:var(--cyan);color:#071b20;font-weight:800;font-size:11px;cursor:pointer}
+.ready-add:hover{filter:brightness(1.08)}
+.ready-note{font-size:10px;line-height:1.7;color:#9aa8be;border:1px solid #34445e;border-radius:9px;padding:12px;margin-top:18px;background:#121f33}
+.ready-note b{color:#e1eaff}
+@media(max-width:560px){.ready-features{padding:18px}.ready-intro h3{font-size:21px}}
