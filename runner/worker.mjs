@@ -168,8 +168,9 @@ async function syncProfile(entry, project) {
 }
 
 
-function ticketText(value, message) {
-  return String(value ?? '').replaceAll('{user}', message.author.toString()).replaceAll('{username}', message.author.username);
+function ticketText(value, interaction) {
+  const user = interaction.user ?? interaction.author;
+  return String(value ?? '').replaceAll('{user}', user.toString()).replaceAll('{username}', user.username);
 }
 
 async function syncTicketPanel(entry, project) {
@@ -249,7 +250,8 @@ async function handleTicketInteraction(entry, interaction) {
   if (interaction.customId === 'bb_ticket_claim') {
     const channel = interaction.channel;
     if (!channel || !('topic' in channel) || !channel.topic?.startsWith('bb-ticket:')) return interaction.reply({ content: 'To nie jest kanał ticketu.', ephemeral: true });
-    const isSupport = (config.supportRoleId && interaction.member?.roles?.cache?.has(config.supportRoleId)) || interaction.memberPermissions?.has(PermissionFlagsBits.Administrator);
+    const member = await interaction.guild?.members.fetch(interaction.user.id).catch(() => null);
+    const isSupport = (config.supportRoleId && member?.roles.cache.has(config.supportRoleId)) || interaction.memberPermissions?.has(PermissionFlagsBits.Administrator);
     if (!isSupport) return interaction.reply({ content: 'Tylko zespół supportu może przejmować tickety.', ephemeral: true });
     await channel.setTopic(`${channel.topic};claimed:${interaction.user.id}`);
     return interaction.reply({ content: `🛡️ Ticket został przejęty przez ${interaction.user}.` });
