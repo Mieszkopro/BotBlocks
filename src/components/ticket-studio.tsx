@@ -46,12 +46,14 @@ export default function TicketStudio({ projectId, userEmail, previewData, previe
   const textChannels = selectedGuild?.channels.filter(channel => channel.type === 0 || channel.type === 5) ?? [];
   const categoryChannels = selectedGuild?.channels.filter(channel => channel.type === 4) ?? [];
   async function refreshDirectory() {
+    if (readOnly) { setNotice('Podgląd jest tylko do odczytu.'); return; }
     if (!projectId) return; setRefreshingDirectory(true);
     try { const response = await fetch('/api/tickets/config?projectId=' + encodeURIComponent(projectId), { cache: 'no-store' }); const data = await response.json(); if (!response.ok) throw new Error(data.error || 'Nie udało się odświeżyć listy.'); setGuilds(data.directory?.guilds ?? []); setDirectoryUpdatedAt(data.directory?.updatedAt ?? null); setNotice('Lista serwerów, kanałów i ról została odświeżona.'); }
     catch (error) { setNotice(error instanceof Error ? error.message : 'Błąd odświeżania.'); } finally { setRefreshingDirectory(false); }
   }
   const updateCategory = (index: number, value: Partial<TicketCategory>) => patch({ categories: config.categories.map((item, i) => i === index ? { ...item, ...value } : item) });
   async function save() {
+    if (readOnly) { setNotice('Podgląd jest tylko do odczytu.'); return; }
     if (!projectId) { setNotice('Najpierw zapisz projekt.'); return; }
     setSaving(true); setNotice('');
     try {
