@@ -5,6 +5,17 @@ const SUPPORTED_BLOCKS = new Set([
   'create_thread','lock_channel','unlock_channel','send_embed','server_info','youtube_new_video','set_slowmode','set_channel_topic',
 ]);
 
+export function spamWindowKey(guildId, channelId, userId) {
+  return `${String(guildId)}:${String(channelId)}:${String(userId)}`;
+}
+
+export function updateSpamWindow(windows, key, now, windowMs) {
+  const prior = (windows.get(key) || []).filter((timestamp) => now - timestamp < windowMs);
+  prior.push(now);
+  windows.set(key, prior);
+  return prior.length;
+}
+
 export function normalizeBlocks(blocks) {
   return (Array.isArray(blocks) ? blocks : []).filter((block) =>
     block && SUPPORTED_BLOCKS.has(block.kind) && typeof block.value === 'string'
@@ -143,7 +154,7 @@ export async function executeCommand(blocks, message) {
       if (message.member?.permissions?.has('Administrator') && botHas(message, 'ManageChannels')) await message.channel.permissionOverwrites.edit(message.guild.roles.everyone, { SendMessages: kind === 'unlock_channel' ? null : false }).catch(() => null);
       else await explain(message, 'Do blokowania kanału potrzebny jest administrator oraz uprawnienie „Zarządzanie kanałami”.');
     } else if (kind === 'server_info') {
-      await target.send({ content: interpolate(value, message) + '\\nSerwer: ' + (message.guild?.name ?? 'DM') + '\\nCzłonkowie: ' + (message.guild?.memberCount ?? '—'), allowedMentions: { parse: [] } });
+      await target.send({ content: interpolate(value, message) + '\nSerwer: ' + (message.guild?.name ?? 'DM') + '\nCzłonkowie: ' + (message.guild?.memberCount ?? '—'), allowedMentions: { parse: [] } });
     } else if (kind === 'dm') {
       if (value) await message.author.send({ content: interpolate(value, message).slice(0, 2000), allowedMentions: { parse: [] } }).catch(() => null);
     } else if (['timeout_member', 'kick_member', 'ban_member', 'set_nickname'].includes(kind)) {
