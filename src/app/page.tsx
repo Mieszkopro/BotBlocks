@@ -142,21 +142,29 @@ export default function Home() {
   function update(value: string) { setBlocks(blocks.map(b => b.id === selected ? { ...b, value } : b)); }
   function remove() {
     if (selected === null) return;
-    setBlocks(blocks.filter(b => b.id !== selected).map(b => b.nextId === selected ? { ...b, nextId: null } : b));
+    setBlocks(blocks.filter(b => b.id !== selected).map(b => ({ ...b, ...(b.nextId === selected ? { nextId: null } : {}), ...(b.nextTrueId === selected ? { nextTrueId: null } : {}), ...(b.nextFalseId === selected ? { nextFalseId: null } : {}) })));
     if (connectFrom === selected) setConnectFrom(null);
     setSelected(null);
   }
   function connectBlocks(fromId: number, toId: number) {
     if (blocks.find((b) => b.id === toId)?.kind === 'trigger') { setNotice('Zdarzenie rozpoczyna osobną ścieżkę — połącz bloczek z akcją.'); setConnectFrom(null); return; }
     if (fromId === toId) { setNotice('Nie można połączyć bloczka z samym sobą.'); setConnectFrom(null); return; }
-    let next: number | null | undefined = toId;
-    const seen = new Set<number>();
-    while (next !== null && next !== undefined && !seen.has(next)) {
-      if (next === fromId) { setNotice('To połączenie utworzyłoby pętlę.'); setConnectFrom(null); return; }
-      seen.add(next);
-      next = blocks.find((b) => b.id === next)?.nextId;
-    }
-    setBlocks(blocks.map((b) => b.id !== fromId ? b : connectPort === 'true' ? { ...b, nextTrueId: toId } : connectPort === 'false' ? { ...b, nextFalseId: toId } : { ...b, nextId: toId }));
+    const source = blocks.find((b) => b.id === fromId);
+    if ((connectPort === 'true' || connectPort === 'false') && source?.kind !== 'condition') { setNotice('Wyjścia TAK/NIE są dostępne tylko w bloczku Warunek.'); setConnectFrom(null); return; }
+    const outgoing = new Map(blocks.map((b) => [b.id, [b.nextId, b.nextTrueId, b.nextFalseId].filter((id): id is number => typeof id === 'number')]));
+    const reachesSource = (start: number, visited = new Set<number>()): boolean => {
+      if (start === fromId) return true;
+      if (visited.has(start)) return false;
+      visited.add(start);
+      return (outgoing.get(start) ?? []).some((id) => reachesSource(id, visited));
+    };
+    if (reachesSource(toId)) { setNotice('To połączenie utworzyłoby pętlę.'); setConnectFrom(null); setConnectPort('next'); return; }
+    setBlocks(blocks.map((b) => {
+      if (b.id !== fromId) return b;
+      if (connectPort === 'true') return { ...b, nextId: null, nextTrueId: toId };
+      if (connectPort === 'false') return { ...b, nextId: null, nextFalseId: toId };
+      return { ...b, nextId: toId, ...(b.kind === 'condition' ? { nextTrueId: null, nextFalseId: null } : {}) };
+    }));
     setNotice(connectPort === 'true' ? 'Połączono wyjście TAK.' : connectPort === 'false' ? 'Połączono wyjście NIE.' : 'Połączono bloczki.');
     setConnectFrom(null); setConnectPort('next');
   }
