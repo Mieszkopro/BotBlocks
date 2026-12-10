@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 
 const defaults = {
-  enabled: false, panelChannelId: '', categoryChannelId: '', supportRoleId: '', logChannelId: '',
+  enabled: false, guildId: '', panelChannelId: '', categoryChannelId: '', supportRoleId: '', logChannelId: '',
   panelTitle: 'Centrum pomocy', panelDescription: 'Wybierz kategorię, aby otworzyć prywatny ticket.',
   buttonLabel: 'Utwórz ticket',
   welcomeMessage: 'Witaj {user}! Opisz dokładnie, w czym możemy pomóc. Zespół wsparcia wkrótce odpowie.',
@@ -17,7 +17,7 @@ const defaults = {
 function validConfig(value: unknown) {
   if (!value || typeof value !== 'object') return false;
   const config = value as Record<string, unknown>;
-  const strings = ['panelChannelId','categoryChannelId','supportRoleId','logChannelId','panelTitle','panelDescription','buttonLabel','welcomeMessage'];
+  const strings = ['guildId','panelChannelId','categoryChannelId','supportRoleId','logChannelId','panelTitle','panelDescription','buttonLabel','welcomeMessage'];
   if (typeof config.enabled !== 'boolean' || !strings.every(key => typeof config[key] === 'string')) return false;
   if (['panelTitle','panelDescription','buttonLabel','welcomeMessage'].some(key => String(config[key]).length > 1000)) return false;
   if (typeof config.transcriptEnabled !== 'boolean' || typeof config.claimEnabled !== 'boolean') return false;
