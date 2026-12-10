@@ -5,11 +5,29 @@ const empty = {
   youtube: { enabled: false, guildId: '', channelId: '', youtubeChannelId: '', message: '🎬 Nowy film na YouTube: {title} {url}' },
   slowmode: { enabled: false, guildId: '', channelId: '', seconds: 5 },
   topic: { enabled: false, guildId: '', channelId: '', topic: '' },
+  extras: {
+    welcome:{enabled:false,guildId:'',channelId:'',message:'Witaj {user} na {server}!'},
+    goodbye:{enabled:false,guildId:'',channelId:'',message:'{username} opuścił(a) serwer.'},
+    autorole:{enabled:false,guildId:'',roleId:''},
+    antiLink:{enabled:false,guildId:'',channelId:'',mode:'delete'},
+    antiSpam:{enabled:false,guildId:'',channelId:'',maxMessages:5,windowSeconds:5,timeoutMinutes:5},
+    autoReply:{enabled:false,guildId:'',channelId:'',trigger:'pomoc',response:'Czego potrzebujesz?'},
+    modLog:{enabled:false,guildId:'',channelId:''},
+    memberCounter:{enabled:false,guildId:'',channelId:'',template:'Członkowie: {member_count}'},
+    boostMessage:{enabled:false,guildId:'',channelId:'',message:'Dziękujemy {user} za boost!'},
+    scheduled:{enabled:false,guildId:'',channelId:'',message:'Przypomnienie!',hour:18,minute:0}
+  },
 };
 
 function valid(value: any) {
   if (!value || typeof value !== 'object') return false;
   const y = value.youtube, s = value.slowmode, t = value.topic;
+  const extras = value.extras;
+  const extraKeys = ['welcome','goodbye','autorole','antiLink','antiSpam','autoReply','modLog','memberCounter','boostMessage','scheduled'];
+  if (!extras || typeof extras !== 'object' || extraKeys.some(k => !extras[k] || typeof extras[k].enabled !== 'boolean')) return false;
+  if (extraKeys.some(k => Object.values(extras[k]).some(v => typeof v === 'string' && v.length > 2000))) return false;
+  if (extras.antiSpam && (!Number.isInteger(Number(extras.antiSpam.maxMessages)) || Number(extras.antiSpam.maxMessages)<3 || Number(extras.antiSpam.maxMessages)>15 || Number(extras.antiSpam.windowSeconds)<2 || Number(extras.antiSpam.windowSeconds)>30 || Number(extras.antiSpam.timeoutMinutes)<1 || Number(extras.antiSpam.timeoutMinutes)>1440)) return false;
+  if (extras.scheduled && (Number(extras.scheduled.hour)<0 || Number(extras.scheduled.hour)>23 || Number(extras.scheduled.minute)<0 || Number(extras.scheduled.minute)>59)) return false;
   return !!y && typeof y.enabled === 'boolean' && ['guildId','channelId','youtubeChannelId','message'].every(k => typeof y[k] === 'string') &&
     y.youtubeChannelId.length <= 64 && y.message.length <= 1000 &&
     !!s && typeof s.enabled === 'boolean' && ['guildId','channelId'].every(k => typeof s[k] === 'string') && Number.isInteger(Number(s.seconds)) && Number(s.seconds) >= 0 && Number(s.seconds) <= 21600 &&
