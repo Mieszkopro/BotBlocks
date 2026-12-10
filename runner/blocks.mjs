@@ -85,10 +85,18 @@ function interpolate(value, message) {
     .replaceAll('{member_count}', String(message.guild?.memberCount ?? ''));
 }
 
+function logDiscordFailure(action) {
+  return (error) => {
+    const details = error instanceof Error ? error.message : 'unknown error';
+    console.warn(`[blocks] ${action} failed: ${details}`);
+    return null;
+  };
+}
+
 async function resolveChannel(guild, value) {
   const raw = value.trim().replace(/^#/, '');
   if (!raw) return null;
-  const byId = await guild.channels.fetch(raw).catch(() => null);
+  const byId = await guild.channels.fetch(raw).catch(logDiscordFailure('Discord API action'));
   if (byId?.isTextBased()) return byId;
   return guild.channels.cache.find((channel) => channel.name === raw && channel.isTextBased()) ?? null;
 }
@@ -96,7 +104,7 @@ async function resolveChannel(guild, value) {
 async function resolveRole(guild, value) {
   const raw = value.trim().replace(/^@/, '');
   if (!raw) return null;
-  const byId = await guild.roles.fetch(raw).catch(() => null);
+  const byId = await guild.roles.fetch(raw).catch(logDiscordFailure('Discord API action'));
   return byId ?? guild.roles.cache.find((role) => role.name === raw) ?? null;
 }
 
@@ -105,7 +113,7 @@ function botHas(message, permission) {
 }
 
 async function explain(message, text) {
-  await message.reply({ content: text, allowedMentions: { parse: [] } }).catch(() => null);
+  await message.reply({ content: text, allowedMentions: { parse: [] } }).catch(logDiscordFailure('Discord API action'));
 }
 
 export async function executeCommand(blocks, message) {
@@ -134,29 +142,29 @@ export async function executeCommand(blocks, message) {
         await target.send({ content: interpolate(chosen, message).slice(0, 2000), allowedMentions: { parse: [] } });
       }
     } else if (kind === 'reaction') {
-      if (value) await message.react(value).catch(() => null);
+      if (value) await message.react(value).catch(logDiscordFailure('Discord API action'));
     } else if (kind === 'add_role' || kind === 'remove_role') {
       const role = await resolveRole(message.guild, value);
       if (role && message.member?.manageable && botHas(message, 'ManageRoles')) {
-        if (kind === 'add_role') await message.member.roles.add(role).catch(() => null);
-        else await message.member.roles.remove(role).catch(() => null);
+        if (kind === 'add_role') await message.member.roles.add(role).catch(logDiscordFailure('Discord API action'));
+        else await message.member.roles.remove(role).catch(logDiscordFailure('Discord API action'));
       }
     } else if (kind === 'delete_message') {
-      if (botHas(message, 'ManageMessages')) await message.delete().catch(() => null);
+      if (botHas(message, 'ManageMessages')) await message.delete().catch(logDiscordFailure('Discord API action'));
     } else if (kind === 'mention_user') {
       if (value) await target.send({ content: interpolate(value, message).slice(0, 2000), allowedMentions: { users: [message.author.id] } });
     } else if (kind === 'send_embed') {
       const [title, ...descriptionParts] = value.split('|');
       await target.send({ embeds: [{ title: interpolate(title.trim(), message).slice(0, 256), description: interpolate(descriptionParts.join('|').trim(), message).slice(0, 4000) || ' ' }] });
     } else if (kind === 'create_thread') {
-      if (botHas(message, 'CreatePublicThreads')) await message.startThread({ name: value.slice(0, 100) || 'Dyskusja', autoArchiveDuration: 1440 }).catch(() => null);
+      if (botHas(message, 'CreatePublicThreads')) await message.startThread({ name: value.slice(0, 100) || 'Dyskusja', autoArchiveDuration: 1440 }).catch(logDiscordFailure('Discord API action'));
     } else if (kind === 'lock_channel' || kind === 'unlock_channel') {
-      if (message.member?.permissions?.has('Administrator') && botHas(message, 'ManageChannels')) await message.channel.permissionOverwrites.edit(message.guild.roles.everyone, { SendMessages: kind === 'unlock_channel' ? null : false }).catch(() => null);
+      if (message.member?.permissions?.has('Administrator') && botHas(message, 'ManageChannels')) await message.channel.permissionOverwrites.edit(message.guild.roles.everyone, { SendMessages: kind === 'unlock_channel' ? null : false }).catch(logDiscordFailure('Discord API action'));
       else await explain(message, 'Do blokowania kanału potrzebny jest administrator oraz uprawnienie „Zarządzanie kanałami”.');
     } else if (kind === 'server_info') {
       await target.send({ content: interpolate(value, message) + '\nSerwer: ' + (message.guild?.name ?? 'DM') + '\nCzłonkowie: ' + (message.guild?.memberCount ?? '—'), allowedMentions: { parse: [] } });
     } else if (kind === 'dm') {
-      if (value) await message.author.send({ content: interpolate(value, message).slice(0, 2000), allowedMentions: { parse: [] } }).catch(() => null);
+      if (value) await message.author.send({ content: interpolate(value, message).slice(0, 2000), allowedMentions: { parse: [] } }).catch(logDiscordFailure('Discord API action'));
     } else if (['timeout_member', 'kick_member', 'ban_member', 'set_nickname'].includes(kind)) {
       if (!message.member?.permissions?.has('Administrator')) {
         await explain(message, 'Tej akcji może użyć tylko administrator serwera.');
@@ -176,46 +184,46 @@ export async function executeCommand(blocks, message) {
           continue;
         }
         const minutes = Math.max(1, Math.min(40320, Number(value) || 10));
-        await mentionedMember.timeout(minutes * 60 * 1000, 'BotBlocks moderation command').catch(() => null);
+        await mentionedMember.timeout(minutes * 60 * 1000, 'BotBlocks moderation command').catch(logDiscordFailure('Discord API action'));
       } else if (kind === 'kick_member') {
         if (!botHas(message, 'KickMembers') || !mentionedMember.kickable) {
           await explain(message, 'Bot potrzebuje uprawnienia „Wyrzucaj członków”, a wskazana osoba musi być niżej w hierarchii ról.');
           continue;
         }
-        await mentionedMember.kick(value.slice(0, 512) || 'BotBlocks command').catch(() => null);
+        await mentionedMember.kick(value.slice(0, 512) || 'BotBlocks command').catch(logDiscordFailure('Discord API action'));
       } else if (kind === 'ban_member') {
         if (!botHas(message, 'BanMembers') || !mentionedMember.bannable) {
           await explain(message, 'Bot potrzebuje uprawnienia „Banuj członków”, a wskazana osoba musi być niżej w hierarchii ról.');
           continue;
         }
-        await mentionedMember.ban({ reason: value.slice(0, 512) || 'BotBlocks command' }).catch(() => null);
+        await mentionedMember.ban({ reason: value.slice(0, 512) || 'BotBlocks command' }).catch(logDiscordFailure('Discord API action'));
       } else if (kind === 'set_nickname') {
         if (!botHas(message, 'ManageNicknames')) {
           await explain(message, 'Bot potrzebuje uprawnienia „Zarządzanie pseudonimami”.');
           continue;
         }
-        await mentionedMember.setNickname(value.slice(0, 32) || null).catch(() => null);
+        await mentionedMember.setNickname(value.slice(0, 32) || null).catch(logDiscordFailure('Discord API action'));
       }
     } else if (kind === 'set_slowmode') {
       if (message.member?.permissions?.has('ManageChannels') && botHas(message, 'ManageChannels')) {
         const seconds = Math.max(0, Math.min(21600, Number(value) || 0));
-        await target.setRateLimitPerUser(seconds, 'BotBlocks slowmode command').catch(() => null);
+        await target.setRateLimitPerUser(seconds, 'BotBlocks slowmode command').catch(logDiscordFailure('Discord API action'));
       } else await explain(message, 'Do zmiany slowmode potrzebujesz uprawnienia „Zarządzanie kanałami” (Ty i bot).');
     } else if (kind === 'set_channel_topic') {
       if (message.member?.permissions?.has('ManageChannels') && botHas(message, 'ManageChannels')) {
-        await target.setTopic(value.slice(0, 1024) || null, 'BotBlocks channel topic command').catch(() => null);
+        await target.setTopic(value.slice(0, 1024) || null, 'BotBlocks channel topic command').catch(logDiscordFailure('Discord API action'));
       } else await explain(message, 'Do zmiany opisu kanału potrzebujesz uprawnienia „Zarządzanie kanałami” (Ty i bot).');
     } else if (kind === 'clear_messages') {
       if (message.member?.permissions?.has('Administrator') && botHas(message, 'ManageMessages')) {
         const amount = Math.max(1, Math.min(100, Number(value) || 10));
-        await target.bulkDelete(amount, true).catch(() => null);
+        await target.bulkDelete(amount, true).catch(logDiscordFailure('Discord API action'));
       } else {
         await explain(message, 'Do czyszczenia czatu potrzebny jest administrator oraz uprawnienie bota „Zarządzanie wiadomościami”.');
       }
     } else if (kind === 'pin_message' || kind === 'unpin_message') {
       if (message.member?.permissions?.has('Administrator') && botHas(message, 'ManageMessages')) {
-        if (kind === 'pin_message') await message.pin().catch(() => null);
-        else await message.unpin().catch(() => null);
+        if (kind === 'pin_message') await message.pin().catch(logDiscordFailure('Discord API action'));
+        else await message.unpin().catch(logDiscordFailure('Discord API action'));
       }
     }
   }
