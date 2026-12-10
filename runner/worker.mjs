@@ -395,6 +395,79 @@ async function handleTicketInteraction(entry, interaction) {
   }
 }
 
+
+async function runExtraReadyFeatures(entry) {
+  const config = entry.readyFeatures?.extras ?? {};
+  const client = entry.client;
+  if (!client.isReady()) return;
+  const now = new Date();
+  const dayKey = now.toISOString().slice(0,10);
+  const scheduled = config.scheduled;
+  if (scheduled?.enabled && scheduled.guildId && scheduled.channelId) {
+    const local = new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Warsaw',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(now);
+    const target = `${String(scheduled.hour).padStart(2,'0')}:${String(scheduled.minute).padStart(2,'0')}`;
+    if (local === target && entry.scheduledDay !== dayKey) {
+      const ch = await client.channels.fetch(scheduled.channelId).catch(()=>null);
+      if (ch?.guildId === scheduled.guildId && ch.isTextBased()) {
+        await ch.send({content:String(scheduled.message||'').slice(0,2000),allowedMentions:{parse:[]}});
+        entry.scheduledDay = dayKey;
+      }
+    }
+  }
+  const counter = config.memberCounter;
+  if (counter?.enabled && counter.guildId && counter.channelId && Date.now()-(entry.counterAt||0)>5*60*1000) {
+    entry.counterAt=Date.now();
+    const guild=client.guilds.cache.get(counter.guildId);
+    const ch=await client.channels.fetch(counter.channelId).catch(()=>null);
+    if(guild&&ch&&ch.guildId===guild.id&&typeof ch.setName==='function') {
+      const name=String(counter.template||'Członkowie: {member_count}').replaceAll('{member_count}',String(guild.memberCount)).slice(0,100);
+      if(ch.name!==name) await ch.setName(name,'BotBlocks member counter').catch(()=>null);
+    }
+  }
+}
+function extraText(value, member) {
+  return String(value||'').replaceAll('{user}',member.toString()).replaceAll('{username}',member.user.username).replaceAll('{server}',member.guild.name).replaceAll('{member_count}',String(member.guild.memberCount));
+}
+async function handleExtraMemberJoin(entry, member) {
+  const c=entry.readyFeatures?.extras??{};
+  for(const key of ['welcome','autorole']) {
+    const item=c[key]; if(!item?.enabled||item.guildId!==member.guild.id) continue;
+    if(key==='welcome'&&item.channelId) { const ch=await entry.client.channels.fetch(item.channelId).catch(()=>null); if(ch?.isTextBased()) await ch.send({content:extraText(item.message,member).slice(0,2000),allowedMentions:{parse:[]}}).catch(()=>null); }
+    if(key==='autorole'&&item.roleId) await member.roles.add(item.roleId,'BotBlocks autorole').catch(()=>null);
+  }
+}
+async function handleExtraMessage(entry,message) {
+  if(message.author.bot||!message.guild) return;
+  const c=entry.readyFeatures?.extras??{};
+  const sameChannel=(item)=>item.guildId===message.guild.id&&(!item.channelId||item.channelId===message.channel.id);
+  const link=c.antiLink;
+  if(link?.enabled&&sameChannel(link)&&/(https?:\/\/|discord\.gg\/|www\.)/i.test(message.content)&&!message.member?.permissions?.has(PermissionFlagsBits.ManageMessages)) {
+    await message.delete().catch(()=>null);
+    if(link.mode==='timeout'&&message.member?.moderatable) await message.member.timeout(5*60*1000,'BotBlocks anti-link').catch(()=>null);
+    return;
+  }
+  const spam=c.antiSpam;
+  if(spam?.enabled&&sameChannel(spam)) {
+    entry.spamWindows??=new Map();
+    const now=Date.now(), prior=(entry.spamWindows.get(message.author.id)||[]).filter(t=>now-t<Number(spam.windowSeconds)*1000);
+    prior.push(now); entry.spamWindows.set(message.author.id,prior);
+    if(prior.length>=Number(spam.maxMessages||5)) {
+      entry.spamWindows.delete(message.author.id);
+      if(message.member?.moderatable) await message.member.timeout(Number(spam.timeoutMinutes||5)*60*1000,'BotBlocks anti-spam').catch(()=>null);
+      await message.delete().catch(()=>null); return;
+    }
+  }
+  const reply=c.autoReply;
+  if(reply?.enabled&&sameChannel(reply)&&reply.trigger&&message.content.toLowerCase().includes(String(reply.trigger).toLowerCase())) {
+    await message.reply({content:String(reply.response||'').slice(0,2000),allowedMentions:{parse:[]}}).catch(()=>null);
+  }
+}
+async function sendExtraLog(entry, guildId, channelId, content) {
+  if(!guildId||!channelId) return;
+  const ch=await entry.client.channels.fetch(channelId).catch(()=>null);
+  if(ch?.guildId===guildId&&ch.isTextBased()) await ch.send({content:String(content).slice(0,1900),allowedMentions:{parse:[]}}).catch(()=>null);
+}
+
 async function startBot(credential, project) {
   const blocks = project.blocks;
   const token = decryptToken(credential);
@@ -411,6 +484,7 @@ async function startBot(credential, project) {
       await syncTicketGuildDirectory(current, project);
       await syncTicketPanel(current, project);
       await syncYouTubeNotifications(current);
+      void runExtraReadyFeatures(current);
     } else {
       await setStatus(credential.id, 'starting', 'Łączenie z Discord…');
     }
@@ -419,7 +493,7 @@ async function startBot(credential, project) {
   if (current) await stopBot(credential.id);
 
   const client = new Client({
-    intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent],
+    intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.GuildMembers, GatewayIntentBits.MessageContent],
     partials: [Partials.Channel],
   });
   const entry = { client, fingerprint, blocks, ticketConfig: project.ticket_config ?? {}, readyFeatures: project.ticket_config?.readyFeatures ?? {}, readyFeatureFingerprints: {}, ticketPanelFingerprint: null, ticketDirectoryFingerprint: null, youtubeLastVideoIds: new Map(), youtubeNextPollAt: 0, credentialId: credential.id, profileFingerprint: null, pendingProfileFingerprint: null, profileRetryAt: 0, avatarUrl: '' };
@@ -433,6 +507,7 @@ async function startBot(credential, project) {
     void syncTicketGuildDirectory(entry, project).catch((error) => console.error('[worker] directory sync failed:', error instanceof Error ? error.message : 'unknown error'));
     void syncTicketPanel(entry, project).catch((error) => console.error('[worker] ticket panel sync failed:', error instanceof Error ? error.message : 'unknown error'));
     void syncReadyFeatureSettings(entry).catch((error) => console.error('[worker] ready feature sync failed:', error instanceof Error ? error.message : 'unknown error'));
+    void runExtraReadyFeatures(entry).catch((error) => console.error('[worker] extra features failed:', error instanceof Error ? error.message : 'unknown error'));
     void syncYouTubeNotifications(entry).catch((error) => console.error('[worker] YouTube sync failed:', error instanceof Error ? error.message : 'unknown error'));
   });
 
@@ -441,9 +516,15 @@ async function startBot(credential, project) {
     catch (error) { console.error('[worker] ticket interaction failed:', error instanceof Error ? error.message : 'unknown error'); if (interaction.isRepliable() && !interaction.replied && !interaction.deferred) await interaction.reply({ content: 'Wystąpił błąd podczas obsługi ticketu.', ephemeral: true }).catch(() => null); }
   });
 
+  client.on('guildMemberAdd', async (member) => { try { await handleExtraMemberJoin(entry,member); } catch(error) { console.error('[worker] member join automation failed:',error instanceof Error?error.message:'unknown error'); } });
+  client.on('guildMemberRemove', async (member) => { const x=entry.readyFeatures?.extras?.goodbye; if(x?.enabled&&x.guildId===member.guild.id&&x.channelId){const ch=await client.channels.fetch(x.channelId).catch(()=>null);if(ch?.isTextBased())await ch.send({content:String(x.message||'').replaceAll('{username}',member.user.username).replaceAll('{server}',member.guild.name).slice(0,2000),allowedMentions:{parse:[]}}).catch(()=>null);} });
+  client.on('guildMemberUpdate', async (_oldMember,newMember) => { if(newMember.premiumSince&&!_oldMember.premiumSince){const x=entry.readyFeatures?.extras?.boostMessage;if(x?.enabled&&x.guildId===newMember.guild.id&&x.channelId){const ch=await client.channels.fetch(x.channelId).catch(()=>null);if(ch?.isTextBased())await ch.send({content:String(x.message||'').replaceAll('{user}',newMember.toString()).replaceAll('{username}',newMember.user.username).slice(0,2000),allowedMentions:{parse:[]}}).catch(()=>null);}} });
+  client.on('messageDelete', async (message) => { const x=entry.readyFeatures?.extras?.modLog;if(!x?.enabled||!message.guild||x.guildId!==message.guild.id)return;await sendExtraLog(entry,x.guildId,x.channelId,`🗑️ Usunięto wiadomość • #${message.channel?.name||'kanał'} • ${message.author?.tag||'nieznany'}: ${String(message.content||'[brak treści]').slice(0,1200)}`); });
+  client.on('messageUpdate', async (oldMessage,newMessage) => { const x=entry.readyFeatures?.extras?.modLog;if(!x?.enabled||!newMessage.guild||x.guildId!==newMessage.guild.id||oldMessage.content===newMessage.content)return;await sendExtraLog(entry,x.guildId,x.channelId,`✏️ Edytowano wiadomość • #${newMessage.channel?.name||'kanał'} • ${newMessage.author?.tag||'nieznany'}\nPrzed: ${String(oldMessage.content||'').slice(0,700)}\nPo: ${String(newMessage.content||'').slice(0,700)}`); });
   client.on('messageCreate', async (message) => {
     if (message.author.bot || !message.guild) return;
     try {
+      await handleExtraMessage(entry,message);
       await executeCommand(entry.blocks, message);
     } catch (error) {
       console.error('[worker] command execution failed:', error instanceof Error ? error.message : 'unknown error');
@@ -524,5 +605,6 @@ console.log('[worker] BotBlocks runner starting');
 await reconcile();
 while (!stopping) {
   await new Promise((resolve) => setTimeout(resolve, 2000));
+  for (const entry of running.values()) { void runExtraReadyFeatures(entry).catch((error)=>console.error('[worker] extra scheduler failed:',error instanceof Error?error.message:'unknown error')); }
   await reconcile();
 }
