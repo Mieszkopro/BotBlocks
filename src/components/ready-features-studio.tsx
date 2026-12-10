@@ -6,7 +6,6 @@ type Guild = { id: string; name: string; channels: { id: string; name: string; t
 
 type ExtraKey = 'welcome'|'goodbye'|'autorole'|'antiLink'|'antiSpam'|'autoReply'|'modLog'|'memberCounter'|'boostMessage'|'scheduled';
 type ExtraConfig = Record<ExtraKey, Record<string, any>>;
-const emptyConfig=()=>({...defaults,extras:extraDefaults});
 const extraDefaults: ExtraConfig = {
  welcome:{enabled:false,guildId:'',channelId:'',message:'Witaj {user} na {server}! Jesteś naszym {member_count} członkiem.'},
  goodbye:{enabled:false,guildId:'',channelId:'',message:'{username} opuścił(a) serwer.'},
@@ -42,6 +41,7 @@ const defaults: Config = {
  slowmode: { enabled: false, guildId: '', channelId: '', seconds: 5 },
  topic: { enabled: false, guildId: '', channelId: '', topic: '' },
 };
+const emptyConfig=()=>({...defaults,extras:extraDefaults});
 export default function ReadyFeaturesStudio({ projectId, userEmail }: { projectId: string | null; userEmail: string | null }) {
  const [config,setConfig]=useState<Config>(defaults), [extras,setExtras]=useState<ExtraConfig>(extraDefaults), [guilds,setGuilds]=useState<Guild[]>([]), [selectedGuildId,setSelectedGuildId]=useState(''), [configsByGuild,setConfigsByGuild]=useState<Record<string,any>>({}), [openedFeature,setOpenedFeature]=useState(''), [loading,setLoading]=useState(false), [saving,setSaving]=useState(false), [notice,setNotice]=useState('');
  useEffect(()=>{ if(!projectId||!userEmail){setConfig(defaults);return;} let alive=true; setLoading(true);
