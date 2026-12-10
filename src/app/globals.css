@@ -124,3 +124,26 @@
 .ready-feature-title p{margin:0;color:#9eafbf;font-size:13px}
 .ready-feature-title>b{color:#70d9ce;font-size:12px;white-space:nowrap}
 .ready-feature-card>.ready-toggle{margin:0 0 16px}
+
+
+/* Administrator panel */
+.admin-studio{padding:22px;max-height:calc(100vh - 230px);overflow:auto;color:#edf5fa}
+.admin-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:18px}
+.admin-heading h2{display:flex;align-items:center;gap:9px;margin:6px 0;font-size:23px}
+.admin-heading p{margin:0;color:#9eafbf;font-size:13px}
+.admin-refresh,.admin-actions button{display:inline-flex;align-items:center;gap:7px;padding:9px 12px;border:1px solid rgba(112,217,206,.25);border-radius:8px;background:#102235;color:#dcebf4;cursor:pointer;font:inherit;font-size:12px}
+.admin-summary{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:14px;margin-bottom:16px;border:1px solid #263d52;border-radius:10px;background:#0d1b2a}
+.admin-summary strong{font-size:21px;color:#70d9ce}.admin-summary span{font-size:12px;color:#9eafbf;margin-right:14px}
+.admin-user{padding:16px;margin:12px 0;border:1px solid #263d52;border-radius:11px;background:#0d1b2a}
+.admin-user-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.admin-user h3{margin:0 0 5px;font-size:15px}.admin-user small{display:block;color:#9eafbf;font-size:11px}
+.admin-tags{display:flex;gap:6px;margin-top:8px}.admin-tags span{padding:3px 7px;border-radius:5px;background:#163d45;color:#70d9ce;font-size:10px}.admin-tags .banned-tag{background:#48252c;color:#ff9b9b}
+.admin-actions{display:flex;gap:7px;flex-wrap:wrap}.admin-actions .ban-action{border-color:#713b43;color:#ffaaaa}.admin-actions .unban-action{border-color:#356a5e;color:#8ce0c7}
+.admin-reason{width:100%;margin:12px 0;padding:9px 10px;border:1px solid #263d52;border-radius:7px;background:#091522;color:#edf5fa;font:inherit;font-size:12px}
+.admin-ban-reason{color:#ffaaaa;font-size:12px}
+.admin-projects{margin-top:12px;padding-top:12px;border-top:1px solid #263d52}.admin-projects>b{display:flex;align-items:center;gap:7px;margin-bottom:8px;font-size:12px}
+.admin-project{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid rgba(38,61,82,.6)}.admin-project strong{font-size:12px}.admin-project small{margin-top:3px}
+.admin-online,.admin-offline{display:flex;align-items:center;gap:5px;align-self:center;font-size:11px;color:#9eafbf}.admin-online{color:#70d9ce}
+.admin-notice{padding:9px 12px;border:1px solid #356a5e;border-radius:8px;color:#8ce0c7;font-size:12px}
+.admin-banned-page{max-width:620px;margin:12vh auto;padding:36px;border:1px solid #713b43;border-radius:14px;background:#0d1b2a}.admin-banned-page h1{font-size:30px}.admin-banned-page p{color:#b6c5d2;line-height:1.6}.admin-banned-page a{color:#70d9ce}
+@media(max-width:760px){.admin-studio{padding:12px;max-height:none}.admin-user-top,.admin-project{flex-direction:column}.admin-actions{margin-top:10px}.admin-summary{gap:6px}}
