@@ -224,7 +224,7 @@ async function syncYouTubeNotifications(entry) {
         .setFooter({ text: 'Powiadomienie YouTube • BotBlocks' });
       if (published && Number.isFinite(Date.parse(published))) embed.setTimestamp(new Date(published));
       await channel.send({ content: customMessage.slice(0, 2000), embeds: [embed], allowedMentions: { parse: [] } });
-      entry.youtubeLastVideoIds.set(block.id, { channelId, videoId });
+      entry.youtubeLastVideoIds.set('ready-youtube', { channelId, videoId });
       console.log('[worker] YouTube upload announced:', block.id, videoId);
     } catch (error) {
       console.error('[worker] YouTube notification failed:', error instanceof Error ? error.message : 'unknown error');
@@ -240,7 +240,7 @@ async function syncReadyFeatureSettings(entry) {
     { key: 'topic', enabled: config.topic?.enabled, guildId: config.topic?.guildId, channelId: config.topic?.channelId, apply: async (channel) => channel.setTopic(config.topic?.enabled ? String(config.topic.topic || '').slice(0, 1024) || null : null, 'BotBlocks ready feature') },
   ];
   for (const action of actions) {
-    if (!action.guildId || !action.channelId || (!action.enabled && !entry.readyFeatureFingerprints?.[action.key])) continue;
+    if (!action.guildId || !action.channelId) continue;
     const fingerprint = createHash('sha256').update(JSON.stringify(config[action.key])).digest('hex');
     if (entry.readyFeatureFingerprints?.[action.key] === fingerprint) continue;
     try {
