@@ -58,14 +58,17 @@ export default function Home() {
   }, [supabase]);
 
   useEffect(() => {
-    if (!userEmail) { setIsAdmin(false); if (tab === 'admin') setTab('blocks'); return; }
+    if (!userEmail) { setIsAdmin(false); return; }
+    // Read the initial admin tab deep-link only when the authenticated user changes.
+    // Do not depend on `tab`: otherwise the persistent ?tab=admin query forces
+    // every later tab click back to Administration.
     if (new URLSearchParams(window.location.search).get('tab') === 'admin') setTab('admin');
     let alive = true;
     fetch('/api/admin', { cache: 'no-store' }).then(response => {
       if (alive) setIsAdmin(response.ok);
     }).catch(() => { if (alive) setIsAdmin(false); });
     return () => { alive = false; };
-  }, [userEmail, tab]);
+  }, [userEmail]);
 
   useEffect(() => {
     if (!userEmail) { setProjects([]); setProjectId(null); return; }
