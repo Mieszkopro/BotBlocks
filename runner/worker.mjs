@@ -211,9 +211,9 @@ async function syncYouTubeNotifications(entry) {
       const author = decodeXml(item.match(/<name>([\s\S]*?)<\/name>/)?.[1]?.trim());
       const published = item.match(/<published>([\s\S]*?)<\/published>/)?.[1]?.trim();
       if (!videoId) continue;
-      const previous = entry.youtubeLastVideoIds.get('ready-youtube');
+      const previous = entry.youtubeLastVideoIds.get(`ready-youtube:${block.guildId}`);
       if (!previous || previous.channelId !== channelId) {
-        entry.youtubeLastVideoIds.set('ready-youtube', { channelId, videoId });
+        entry.youtubeLastVideoIds.set(`ready-youtube:${block.guildId}`, { channelId, videoId });
         continue;
       }
       if (previous.videoId === videoId) continue;
@@ -428,8 +428,10 @@ async function runExtraReadyFeatures(entry) {
     }
   }
   const counter = config.memberCounter;
-  if (counter?.enabled && counter.guildId && counter.channelId && Date.now()-(entry.counterAt||0)>5*60*1000) {
-    entry.counterAt=Date.now();
+  if (counter?.enabled && counter.guildId && counter.channelId) {
+    entry.counterAtByGuild ??= {};
+    if (Date.now()-(entry.counterAtByGuild[counter.guildId]||0)<=5*60*1000) continue;
+    entry.counterAtByGuild[counter.guildId]=Date.now();
     const guild=client.guilds.cache.get(counter.guildId);
     const ch=await client.channels.fetch(counter.channelId).catch(()=>null);
     if(guild&&ch&&ch.guildId===guild.id&&typeof ch.setName==='function') {
@@ -464,9 +466,9 @@ async function handleExtraMessage(entry,message) {
   if(spam?.enabled&&sameChannel(spam)&&!message.member?.permissions?.has(PermissionFlagsBits.ManageMessages)) {
     entry.spamWindows??=new Map();
     const now=Date.now(), prior=(entry.spamWindows.get(message.author.id)||[]).filter(t=>now-t<Number(spam.windowSeconds)*1000);
-    prior.push(now); entry.spamWindows.set(message.author.id,prior);
+    prior.push(now); entry.spamWindows.set(spamKey,prior);
     if(prior.length>=Number(spam.maxMessages||5)) {
-      entry.spamWindows.delete(message.author.id);
+      entry.spamWindows.delete(spamKey);
       if(message.member?.moderatable) await message.member.timeout(Number(spam.timeoutMinutes||5)*60*1000,'BotBlocks anti-spam').catch(()=>null);
       await message.delete().catch(()=>null); return;
     }
