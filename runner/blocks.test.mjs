@@ -108,3 +108,16 @@ test('supports the new channel management blocks', () => {
   ];
   assert.deepEqual(normalizeBlocks(blocks), blocks);
 });
+
+
+test('isolates anti-spam windows by guild, channel, and user', async () => {
+  const { spamWindowKey, updateSpamWindow } = await import('./blocks.mjs');
+  const windows = new Map();
+  const a = spamWindowKey('guild-a', 'channel-a', 'user-a');
+  const b = spamWindowKey('guild-a', 'channel-b', 'user-a');
+  assert.equal(updateSpamWindow(windows, a, 1000, 5000), 1);
+  assert.equal(updateSpamWindow(windows, a, 2000, 5000), 2);
+  assert.equal(updateSpamWindow(windows, b, 2000, 5000), 1);
+  assert.equal(updateSpamWindow(windows, a, 7000, 5000), 1);
+  assert.equal(windows.get(b).length, 1);
+});
