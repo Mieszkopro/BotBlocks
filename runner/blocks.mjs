@@ -2,7 +2,7 @@ const SUPPORTED_BLOCKS = new Set([
   'trigger','reply','condition','channel','delay','reaction','add_role','remove_role',
   'delete_message','dm','random_reply','timeout_member','kick_member','ban_member',
   'clear_messages','pin_message','unpin_message','set_nickname','mention_user',
-  'create_thread','lock_channel','unlock_channel','send_embed','server_info',
+  'create_thread','lock_channel','unlock_channel','send_embed','server_info','youtube_new_video','set_slowmode','set_channel_topic',
 ]);
 
 export function normalizeBlocks(blocks) {
@@ -185,6 +185,15 @@ export async function executeCommand(blocks, message) {
         }
         await mentionedMember.setNickname(value.slice(0, 32) || null).catch(() => null);
       }
+    } else if (kind === 'set_slowmode') {
+      if (message.member?.permissions?.has('ManageChannels') && botHas(message, 'ManageChannels')) {
+        const seconds = Math.max(0, Math.min(21600, Number(value) || 0));
+        await target.setRateLimitPerUser(seconds, 'BotBlocks slowmode command').catch(() => null);
+      } else await explain(message, 'Do zmiany slowmode potrzebujesz uprawnienia „Zarządzanie kanałami” (Ty i bot).');
+    } else if (kind === 'set_channel_topic') {
+      if (message.member?.permissions?.has('ManageChannels') && botHas(message, 'ManageChannels')) {
+        await target.setTopic(value.slice(0, 1024) || null, 'BotBlocks channel topic command').catch(() => null);
+      } else await explain(message, 'Do zmiany opisu kanału potrzebujesz uprawnienia „Zarządzanie kanałami” (Ty i bot).');
     } else if (kind === 'clear_messages') {
       if (message.member?.permissions?.has('Administrator') && botHas(message, 'ManageMessages')) {
         const amount = Math.max(1, Math.min(100, Number(value) || 10));
