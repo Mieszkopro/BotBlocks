@@ -236,11 +236,11 @@ async function syncReadyFeatureSettings(entry) {
   if (!entry.client.isReady()) return;
   const config = entry.readyFeatures ?? {};
   const actions = [
-    { key: 'slowmode', enabled: config.slowmode?.enabled, guildId: config.slowmode?.guildId, channelId: config.slowmode?.channelId, apply: async (channel) => channel.setRateLimitPerUser(Math.max(0, Math.min(21600, Number(config.slowmode.seconds) || 0)), 'BotBlocks ready feature') },
-    { key: 'topic', enabled: config.topic?.enabled, guildId: config.topic?.guildId, channelId: config.topic?.channelId, apply: async (channel) => channel.setTopic(String(config.topic.topic || '').slice(0, 1024) || null, 'BotBlocks ready feature') },
+    { key: 'slowmode', enabled: config.slowmode?.enabled, guildId: config.slowmode?.guildId, channelId: config.slowmode?.channelId, apply: async (channel) => channel.setRateLimitPerUser(config.slowmode?.enabled ? Math.max(0, Math.min(21600, Number(config.slowmode.seconds) || 0)) : 0, 'BotBlocks ready feature') },
+    { key: 'topic', enabled: config.topic?.enabled, guildId: config.topic?.guildId, channelId: config.topic?.channelId, apply: async (channel) => channel.setTopic(config.topic?.enabled ? String(config.topic.topic || '').slice(0, 1024) || null : null, 'BotBlocks ready feature') },
   ];
   for (const action of actions) {
-    if (!action.enabled || !action.guildId || !action.channelId) continue;
+    if (!action.guildId || !action.channelId || (!action.enabled && !entry.readyFeatureFingerprints?.[action.key])) continue;
     const fingerprint = createHash('sha256').update(JSON.stringify(config[action.key])).digest('hex');
     if (entry.readyFeatureFingerprints?.[action.key] === fingerprint) continue;
     try {
