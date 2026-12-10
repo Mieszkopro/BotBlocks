@@ -496,8 +496,12 @@ async function startBot(credential, project) {
   }
   if (current) await stopBot(credential.id);
 
+  const memberEvents = project.ticket_config?.readyFeatures?.extras ?? {};
+  const needsMembersIntent = ['welcome','goodbye','autorole','boostMessage'].some((key) => memberEvents[key]?.enabled);
+  const intents = [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent];
+  if (needsMembersIntent) intents.push(GatewayIntentBits.GuildMembers);
   const client = new Client({
-    intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.GuildMembers, GatewayIntentBits.MessageContent],
+    intents,
     partials: [Partials.Channel],
   });
   const entry = { client, fingerprint, blocks, ticketConfig: project.ticket_config ?? {}, readyFeatures: project.ticket_config?.readyFeatures ?? {}, readyFeatureFingerprints: {}, ticketPanelFingerprint: null, ticketDirectoryFingerprint: null, youtubeLastVideoIds: new Map(), youtubeNextPollAt: 0, credentialId: credential.id, profileFingerprint: null, pendingProfileFingerprint: null, profileRetryAt: 0, avatarUrl: '' };
