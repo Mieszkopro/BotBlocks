@@ -19,14 +19,14 @@ export default function ReadyFeaturesStudio({ projectId, userEmail }: { projectI
   fetch('/api/ready-features?projectId='+encodeURIComponent(projectId),{cache:'no-store'}).then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||'Nie udało się pobrać ustawień.');if(alive){setConfig({...defaults,...d.config});setGuilds(d.directory?.guilds??[]);}}).catch(e=>{if(alive)setNotice(e.message);}).finally(()=>{if(alive)setLoading(false);});
   return ()=>{alive=false;};
  },[projectId,userEmail]);
- const patch=(key:keyof Config,value:Partial<Config[keyof Config]>)=>setConfig(old=>({...old,[key]:{...old[key],...value}}));
+ const patch=(key:keyof Config,value:any)=>setConfig(old=>({...old,[key]:{...old[key],...value}}));
  const channelOptions=(guildId:string)=>guilds.find(g=>g.id===guildId)?.channels.filter(c=>c.type===0||c.type===5)??[];
  async function refresh(){if(!projectId)return;try{const r=await fetch('/api/ready-features?projectId='+encodeURIComponent(projectId),{cache:'no-store'});const d=await r.json();if(!r.ok)throw new Error(d.error);setGuilds(d.directory?.guilds??[]);setNotice('Lista serwerów i kanałów odświeżona.');}catch(e){setNotice(e instanceof Error?e.message:'Błąd odświeżania.');}}
  async function save(){if(!projectId){setNotice('Najpierw zapisz projekt.');return;}setSaving(true);setNotice('');
   try{const r=await fetch('/api/ready-features',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({projectId,config})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Nie udało się zapisać.');setConfig({...defaults,...d.config});setNotice('Zapisano. Runner zastosuje ustawienia na Discordzie, a YouTube sprawdza nowe filmy co 5 minut.');}
   catch(e){setNotice(e instanceof Error?e.message:'Błąd zapisu.');}finally{setSaving(false);}
  }
- const guildSelect=(key:keyof Config,value:string,field:'guildId'='guildId')=><select value={value} onChange={e=>patch(key,{guildId:e.target.value,channelId:''} as any)}><option value="">Wybierz serwer…</option>{guilds.map(g=><option key={g.id} value={g.id}>{g.name}</option>)}</select>;
+ const guildSelect=(key:keyof Config,value:string)=><select value={value} onChange={e=>patch(key,{guildId:e.target.value,channelId:''} as any)}><option value="">Wybierz serwer…</option>{guilds.map(g=><option key={g.id} value={g.id}>{g.name}</option>)}</select>;
  const channelSelect=(key:keyof Config,item:{guildId:string;channelId:string})=><select value={item.channelId} disabled={!item.guildId} onChange={e=>patch(key,{channelId:e.target.value} as any)}><option value="">Wybierz kanał…</option>{channelOptions(item.guildId).map(c=><option key={c.id} value={c.id}># {c.name}</option>)}</select>;
  return <div className="ready-studio">
   <div className="ready-studio-hero"><div className="ready-studio-symbol"><Zap size={28}/></div><div><span className="panel-kicker">AUTOMATYZACJE DISCORD</span><h2>Gotowe funkcje</h2><p>Skonfiguruj funkcję bez tworzenia bloczków. Każda działa niezależnie po zapisaniu ustawień.</p></div><button type="button" onClick={refresh}><RefreshCw size={15}/> Odśwież serwery</button></div>
