@@ -59,6 +59,7 @@ export default function Home() {
 
   useEffect(() => {
     if (!userEmail) { setIsAdmin(false); if (tab === 'admin') setTab('blocks'); return; }
+    if (new URLSearchParams(window.location.search).get('tab') === 'admin') setTab('admin');
     let alive = true;
     fetch('/api/admin', { cache: 'no-store' }).then(response => {
       if (alive) setIsAdmin(response.ok);
@@ -98,6 +99,7 @@ export default function Home() {
   }, [userEmail]);
 
   useEffect(() => {
+    if (adminPreviewUser) { const previewProject=projects.find(item=>item.id===projectId); setBotCredential(previewProject?.bot_credential ? {project_id:previewProject.id,bot_username:previewProject.bot_credential.bot_username,enabled:previewProject.bot_credential.enabled,runtime_status:previewProject.bot_credential.runtime_status,runtime_message:previewProject.bot_credential.runtime_message,last_seen_at:null} : null); return; }
     if (!userEmail || !projectId) { setBotCredential(null); return; }
     let alive = true;
     const refresh = async () => {
@@ -113,7 +115,7 @@ export default function Home() {
     void refresh();
     const timer = window.setInterval(() => void refresh(), 2000);
     return () => { alive = false; window.clearInterval(timer); };
-  }, [userEmail, projectId]);
+  }, [userEmail, projectId, adminPreviewUser, projects]);
 
   const code = useMemo(() => {
     const lines = ["// Kod wykonywany przez BotBlocks Runner", "client.on('messageCreate', async (message) => {", "  if (message.author.bot) return;"];
@@ -323,7 +325,7 @@ export default function Home() {
 
   const active = blocks.find(b => b.id === selected);
   return <main className="shell">
-    <header className="topbar"><div className="brand"><div className="brandmark"><Blocks size={22}/></div><span>Bot<span className="accent">Blocks</span></span></div><div className="topmeta"><span className="status-dot"/>{userEmail ? <><Link className="account-action" href="/bots"><Bot size={14}/> Boty</Link><span>{userEmail}</span><button className="account-action" onClick={signOut}><LogOut size={14}/> Wyloguj</button></> : <Link className="account-action" href="/auth">Zaloguj / Załóż konto</Link>}<button className="save" onClick={saveProject} disabled={busy || !!adminPreviewUser}><Save size={16}/> {busy ? 'Zapisuję…' : 'Zapisz'}</button></div></header>
+    <header className="topbar"><div className="brand"><div className="brandmark"><Blocks size={22}/></div><span>Bot<span className="accent">Blocks</span></span></div><div className="topmeta"><span className="status-dot"/>{adminPreviewUser ? <><span>Podgląd konta: {adminPreviewUser.email || adminPreviewUser.id}</span></> : userEmail ? <><Link className="account-action" href="/bots"><Bot size={14}/> Boty</Link><span>{userEmail}</span><button className="account-action" onClick={signOut}><LogOut size={14}/> Wyloguj</button></> : <Link className="account-action" href="/auth">Zaloguj / Załóż konto</Link>}<button className="save" onClick={saveProject} disabled={busy || !!adminPreviewUser}><Save size={16}/> {busy ? 'Zapisuję…' : 'Zapisz'}</button></div></header>
     <section className="hero"><div><div className="eyebrow"><Zap size={14}/> DISCORD BOT BUILDER</div><h1>Twój bot. Twoje zasady.<br/><span>Bez pisania kodu.</span></h1><p>Układaj bloczki, łącz logikę i twórz własnego bota Discord.</p></div><div className="hero-icon"><Bot size={58}/><span>EDYTOR BLOCZKOWY</span></div></section>
     {adminPreviewUser && <div className="admin-full-preview-bar"><div><strong>Podgląd całego konta: {adminPreviewUser.email || adminPreviewUser.id}</strong><span>Pełny widok BotBlocks użytkownika · tylko do odczytu</span></div><button onClick={()=>{window.location.href='/?tab=admin';}}>Wyjdź z tej perspektywy</button></div>}<section className="project-bar"><label htmlFor="project-name">NAZWA PROJEKTU</label><input id="project-name" value={projectName} maxLength={80} onChange={e=>setProjectName(e.target.value)}/>{userEmail && <><label htmlFor="saved-projects"><FolderOpen size={13}/> ZAPISANE</label><select id="saved-projects" value={projectId ?? ''} onChange={e=>{const p=projects.find(item=>item.id===e.target.value);if(p)openProject(p);else{setProjectId(null);setProjectName('Nowy projekt');setBlocks(initial);setSelected(1);setBotDisplayName('');setBotDescription('');setBotActivity('');setBotAvatarUrl('');setBotStatusText('');setBotActivityType('Playing');}}}><option value="">Nowy projekt</option>{projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></>}{notice && <span className="notice" role="status">{notice}</span>}</section>
     <section className={'workspace ' + (tab==='features' ? 'features-mode' : '') + (adminPreviewUser ? ' admin-readonly-preview' : '')}>
